@@ -10,9 +10,20 @@ task_categories:
 tags:
 - dublagem
 - dubbing
+- voice-actors
 - credits
 - brazil
+- brazilian-portuguese
 - wiki
+- fandom
+- tabular
+- parquet
+- sqlite
+- open-data
+- entertainment
+- movies
+- tv-series
+- anime
 source_datasets:
 - original
 configs:
@@ -24,6 +35,8 @@ configs:
 ---
 
 # Dublagem Brasil
+
+Dataset aberto dos créditos da dublagem brasileira, extraído da Dublapédia (CC BY-SA 3.0): quem dublou quem, em qual obra e em que ano.
 
 ## Resumo
 

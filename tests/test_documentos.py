@@ -56,7 +56,8 @@ def test_os_dois_textos_tem_os_blocos_gerados():
 def test_texto_fora_dos_blocos_nao_cita_contagem():
     for texto in (README, FICHA):
         fora = sem_blocos(texto)
-        assert not re.search(r"\b\d{1,3}(?:\.\d{3})+\b|\d+(?:,\d+)?%", fora)
+        # o "%" de endereço codificado dos badges (%2B, %20) não é percentual
+        assert not re.search(r"\b\d{1,3}(?:\.\d{3})+\b|\d+(?:,\d+)?%(?![0-9A-Fa-f]{2})", fora)
 
 
 def test_atribuicao_traz_a_frase_do_padrao_e_as_duas_licencas():

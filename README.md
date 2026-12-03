@@ -1,6 +1,29 @@
 # Dublagem Brasil
 
-Dataset aberto dos créditos da dublagem brasileira — quem dublou quem, em qual obra e em que ano —, extraído da [Dublapédia](https://dublagem.fandom.com) (a wiki da dublagem brasileira, no Fandom) e organizado em duas tabelas. A ficha do dataset fica no [Hugging Face](https://huggingface.co/datasets/snowlew/dublagem-brasil) (ainda não publicada); este repositório guarda o pipeline que gera cada edição.
+[![Dados: CC BY-SA 3.0](https://img.shields.io/badge/dados-CC%20BY--SA%203.0-lightgrey.svg)](./ATTRIBUTION.md)
+[![Código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-yellow.svg)](./LICENSE)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-dataset-orange.svg)](https://huggingface.co/datasets/snowlew/dublagem-brasil)
+[![Release](https://img.shields.io/github/v/release/goul4rt/dublagem-brasil)](https://github.com/goul4rt/dublagem-brasil/releases)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](./pyproject.toml)
+[![Apoie no Ko-fi](https://img.shields.io/badge/apoie-Ko--fi-ff5e5b.svg)](https://ko-fi.com/ogoul4rt)
+
+> **Dataset aberto dos créditos da dublagem brasileira**: quem dublou quem, em qual obra e em que ano. Extraído da [Dublapédia](https://dublagem.fandom.com) (a wiki da dublagem brasileira, no Fandom), em duas tabelas (`creditos` e `dubladores`) nos formatos Parquet e SQLite.
+
+> **EN:** Open dataset of Brazilian dubbing credits (voice actor → character → work → year), extracted from the Dublapédia community wiki. Two tables, Parquet and SQLite, dated immutable editions, data under CC BY-SA 3.0, code under MIT. Dataset card on [Hugging Face](https://huggingface.co/datasets/snowlew/dublagem-brasil).
+
+Cada edição é datada e imutável: a wiki muda, a edição não. O que vale para quem usa o dado, e não só para quem gera, está nas seções de limitações e de licença.
+
+## Índice
+
+- [Números da edição](#números-da-edição)
+- [Arquivos](#arquivos)
+- [Dicionário de dados](#dicionário-de-dados)
+- [Como usar](#como-usar)
+- [Limitações conhecidas](#limitações-conhecidas)
+- [Como regenerar](#como-regenerar)
+- [Contribuindo](#contribuindo)
+- [Apoie o projeto](#apoie-o-projeto)
+- [Licença e atribuição](#licença-e-atribuição)
 
 ## Números da edição
 
@@ -65,7 +88,23 @@ Os arquivos de cada edição ficam em `dist/<edição>/` depois de `make constru
 
 ## Como usar
 
-Os exemplos rodam dentro da pasta do repositório, contra `dist/2026-12/`. A saída colada é a que os comandos imprimiram.
+**Carregar direto do Hugging Face**, sem baixar nada à mão:
+
+```python
+from datasets import load_dataset
+
+creditos = load_dataset("snowlew/dublagem-brasil", "creditos", split="train")
+print(creditos)
+```
+
+```
+Dataset({
+    features: ['dublador', 'obra', 'obra_pagina', 'ano_ini', 'ano_fim', 'personagem', 'personagem_pagina', 'ator_original', 'generico', 'nota', 'estudio', 'secao', 'linha_original'],
+    num_rows: 265133
+})
+```
+
+Para a tabela de dubladores, troque `"creditos"` por `"dubladores"`. Os exemplos abaixo rodam dentro da pasta do repositório, contra `dist/2026-12/` (depois de `make construir`). A saída colada é a que os comandos imprimiram.
 
 **Em quantos créditos Márcio Simões dublou Samuel L. Jackson?** (`datasets`)
 
@@ -166,6 +205,16 @@ make publicar EDICAO=2026-12    # ensaio da publicação no GitHub e no Hugging 
 ```
 
 `make ajuda` lista todos os alvos. O projeto usa [uv](https://docs.astral.sh/uv/) e Python 3.12 ou mais novo. As decisões fechadas estão em `docs/adr/` e o vocabulário em `GLOSSARY.md`.
+
+## Contribuindo
+
+- **Erro nos dados**: se o crédito está errado na wiki de origem, corrija lá, na própria página do dublador; a próxima edição herda a correção. Se o erro é do parser (a wiki está certa e o dataset errado), abra uma [issue](https://github.com/goul4rt/dublagem-brasil/issues) com a página, a linha original (coluna `linha_original`) e o que era esperado.
+- **Código**: veja o [CONTRIBUTING.md](./CONTRIBUTING.md). Antes de abrir um PR, rode `make verificar`.
+- **Pessoas**: quem aparece e quer ser corrigido ou retirado pode abrir uma issue; o recorte de dados de pessoa está em `docs/adr/0002-dados-de-pessoa.md`.
+
+## Apoie o projeto
+
+O dataset é gratuito e aberto. Se ele te ajudou e você quer ajudar a mantê-lo e a publicar as próximas edições, dá para apoiar pelo [Ko-fi](https://ko-fi.com/ogoul4rt). Apoiar não dá acesso a nada a mais: os dados são os mesmos para todo mundo. E a melhor ajuda continua sendo corrigir e completar as páginas na [Dublapédia](https://dublagem.fandom.com), de onde tudo vem.
 
 ## Licença e atribuição
 

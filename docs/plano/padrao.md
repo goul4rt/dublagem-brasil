@@ -48,7 +48,8 @@ dist/<edição>/       arquivos gerados (fora do git)
 5. **Como usar**: três exemplos curtos (`datasets`, `pandas`, `sqlite3`), cada um respondendo a uma pergunta real.
 6. **Limitações conhecidas**.
 7. **Como regenerar**: os comandos `make`.
-8. **Licença e atribuição**.
+8. **Contribuindo** e **Apoie o projeto** (depois de Como regenerar, antes da licença; o apoio vem de `.github/FUNDING.yml`, igual ao `lgpd-skills`).
+9. **Licença e atribuição**.
 
 ## Dataset (Hugging Face)
 
@@ -98,5 +99,6 @@ A ficha é em português e abre com um resumo de um parágrafo em inglês.
 5. **Criação**: por que existe, como foi extraído e limpo, o que o parser descarta.
 6. **Dados de pessoa**: o que entra e o que fica fora (`docs/adr/0002`).
 7. **Vieses e limitações**: só entra quem tem página de dublador; identidade só por página linkada; redublagem não modelada; cobertura baixa de `estudio`; `situacao` vale para a data da extração.
-8. **Licença e atribuição**.
+8. **Contribuindo** e **Apoie o projeto** (depois de Como regenerar, antes da licença; o apoio vem de `.github/FUNDING.yml`, igual ao `lgpd-skills`).
+9. **Licença e atribuição**.
 9. **Como citar** e **contato** (issues do repositório).
