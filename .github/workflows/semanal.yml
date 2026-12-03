@@ -1,0 +1,56 @@
+name: Edição semanal
+
+# Toda segunda-feira lê a wiki de origem, constrói a edição candidata e compara com a última
+# publicada no Hugging Face. Nunca publica: se a diferença for relevante, abre ou atualiza uma
+# issue para o mantenedor decidir. Também roda à mão (Actions → Edição semanal → Run workflow).
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: semanal
+  cancel-in-progress: false
+
+jobs:
+  candidata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Ler a wiki, construir e comparar
+        id: semanal
+        run: uv run --group publicar python -m dublagem_brasil.semanal
+
+      - name: Resumo no painel do workflow
+        if: always()
+        run: '[ -f dist/semanal.md ] && cat dist/semanal.md >> "$GITHUB_STEP_SUMMARY" || true'
+
+      - name: Guardar a edição candidata
+        if: steps.semanal.outputs.relevante == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: edicao-candidata-${{ steps.semanal.outputs.edicao }}
+          path: dist/${{ steps.semanal.outputs.edicao }}/
+          retention-days: 14
+
+      - name: Abrir ou atualizar a issue da edição candidata
+        if: steps.semanal.outputs.relevante == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EDICAO: ${{ steps.semanal.outputs.edicao }}
+        run: |
+          gh label create edicao-candidata --color 0E8A16 \
+            --description "Edição nova pronta para o mantenedor decidir" 2>/dev/null || true
+          numero=$(gh issue list --label edicao-candidata --state open --json number --jq '.[0].number // empty')
+          if [ -n "$numero" ]; then
+            gh issue edit "$numero" --title "Edição candidata $EDICAO" --body-file dist/semanal.md
+          else
+            gh issue create --title "Edição candidata $EDICAO" --label edicao-candidata --body-file dist/semanal.md
+          fi

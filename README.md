@@ -5,6 +5,7 @@
 [![Dados: CC BY-SA 3.0](https://img.shields.io/badge/dados-CC%20BY--SA%203.0-lightgrey.svg)](./ATTRIBUTION.md)
 [![Código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-yellow.svg)](./LICENSE)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-dataset-orange.svg)](https://huggingface.co/datasets/snowlew/dublagem-brasil)
+[![CI](https://github.com/goul4rt/dublagem-brasil/actions/workflows/ci.yml/badge.svg)](https://github.com/goul4rt/dublagem-brasil/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/goul4rt/dublagem-brasil)](https://github.com/goul4rt/dublagem-brasil/releases)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](./pyproject.toml)
 [![Apoie no Ko-fi](https://img.shields.io/badge/apoie-Ko--fi-ff5e5b.svg)](https://ko-fi.com/ogoul4rt)
@@ -23,6 +24,8 @@ Cada edição é datada e imutável: a wiki muda, a edição não. O que vale pa
 - [Como usar](#como-usar)
 - [Limitações conhecidas](#limitações-conhecidas)
 - [Como regenerar](#como-regenerar)
+- [Edições e atualização automática](#edições-e-atualização-automática)
+- [Como citar](#como-citar)
 - [Contribuindo](#contribuindo)
 - [Apoie o projeto](#apoie-o-projeto)
 - [Licença e atribuição](#licença-e-atribuição)
@@ -203,16 +206,41 @@ make construir EDICAO=2026-12  # gera dist/2026-12/
 make validar EDICAO=2026-12    # confere os arquivos contra schema/datapackage.yaml e as invariantes
 make relatorio EDICAO=2026-12  # relatório de qualidade e os blocos gerados deste README e da ficha
 make testar                    # testes (wikitext inventado, nada de rede)
-make publicar EDICAO=2026-12    # ensaio da publicação no GitHub e no Hugging Face (PUBLICA=1 envia; precisa de HUGGING_FACE no .env)
+make changelog EDICAO=2026-12  # acrescenta a edição ao CHANGELOG.md (ANTERIOR=<pasta> para o diff)
+make semanal                   # a rotina semanal, à mão: lê a wiki e compara com a última edição publicada
+make publicar EDICAO=2026-12   # ensaio da publicação no GitHub e no Hugging Face (PUBLICA=1 envia; precisa de HUGGING_FACE no .env)
+make preservar EDICAO=2026-12  # ensaio da cópia no Internet Archive (ENVIA=1 envia; precisa de IA_ACCESS_KEY e IA_SECRET_KEY no .env)
 ```
 
 `make ajuda` lista todos os alvos. O projeto usa [uv](https://docs.astral.sh/uv/) e Python 3.12 ou mais novo. As decisões fechadas estão em `docs/adr/` e o vocabulário em `GLOSSARY.md`.
+
+## Edições e atualização automática
+
+Uma edição por mês, datada e imutável. O [CHANGELOG.md](./CHANGELOG.md) conta, edição a edição, o que mudou nos dados e no parser.
+
+Toda segunda-feira uma rotina no GitHub Actions ([`semanal.yml`](./.github/workflows/semanal.yml)) lê a wiki de origem, constrói a edição candidata e a compara com a última publicada. Se a diferença for relevante, ela abre ou atualiza uma issue com o resumo e guarda os arquivos como artefato por 14 dias. **A rotina nunca publica**: quem decide é o mantenedor. Para guardar uma cópia fora do GitHub e do Hugging Face, `make preservar` envia a edição ao Internet Archive.
+
+## Como citar
+
+O GitHub mostra o botão "Cite this repository" a partir do [`CITATION.cff`](./CITATION.cff). Em BibTeX:
+
+```bibtex
+@dataset{dublagem_brasil_2026,
+  title  = {Dublagem Brasil: créditos da dublagem brasileira},
+  author = {goul4rt},
+  year   = {2026},
+  note   = {Edição 2026-12. Dados extraídos da Dublapédia (https://dublagem.fandom.com), CC BY-SA 3.0},
+  url    = {https://huggingface.co/datasets/snowlew/dublagem-brasil}
+}
+```
+
+Cite também a [Dublapédia](https://dublagem.fandom.com) e sua comunidade de editores, de onde os dados vêm.
 
 ## Contribuindo
 
 - **Erro nos dados**: se o crédito está errado na wiki de origem, corrija lá, na própria página do dublador; a próxima edição herda a correção. Se o erro é do parser (a wiki está certa e o dataset errado), abra uma [issue](https://github.com/goul4rt/dublagem-brasil/issues) com a página, a linha original (coluna `linha_original`) e o que era esperado.
 - **Código**: veja o [CONTRIBUTING.md](./CONTRIBUTING.md). Antes de abrir um PR, rode `make verificar`.
-- **Pessoas**: quem aparece e quer ser corrigido ou retirado pode abrir uma issue; o recorte de dados de pessoa está em `docs/adr/0002-dados-de-pessoa.md`.
+- **Pessoas**: quem aparece e quer ser corrigido ou retirado pode abrir uma issue (há um modelo próprio); problemas de segurança vão pelo relato privado, em [SECURITY.md](./SECURITY.md). O recorte de dados de pessoa está em `docs/adr/0002-dados-de-pessoa.md`.
 
 ## Apoie o projeto
 

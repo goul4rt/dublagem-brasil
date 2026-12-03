@@ -1,0 +1,32 @@
+name: Erro do parser
+description: A wiki de origem está certa, mas a leitura errou (personagem trocado, ator original que é estúdio, ano torto...).
+labels: ["parser"]
+body:
+  - type: input
+    id: edicao
+    attributes:
+      label: Edição
+      placeholder: "2026-12"
+    validations:
+      required: true
+  - type: input
+    id: pagina
+    attributes:
+      label: Página do dublador na wiki de origem
+      placeholder: "https://dublagem.fandom.com/wiki/..."
+    validations:
+      required: true
+  - type: textarea
+    id: linha
+    attributes:
+      label: Linha original (coluna `linha_original`)
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que o parser devolveu e o que era esperado
+      description: Quais colunas saíram erradas e como deveriam ficar.
+    validations:
+      required: true

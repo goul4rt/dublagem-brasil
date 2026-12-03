@@ -1,0 +1,28 @@
+name: Dado errado
+description: Um crédito ou um dublador veio com informação errada na edição publicada.
+labels: ["dado"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de abrir: confira na página do dublador na [Dublapédia](https://dublagem.fandom.com). Se a wiki está errada, corrija lá; a próxima edição herda a correção. Se a wiki está certa e o dataset errado, o erro é do parser: use o modelo "Erro do parser".
+  - type: input
+    id: edicao
+    attributes:
+      label: Edição
+      placeholder: "2026-12"
+    validations:
+      required: true
+  - type: input
+    id: dublador
+    attributes:
+      label: Dublador (título da página)
+    validations:
+      required: true
+  - type: textarea
+    id: o-que
+    attributes:
+      label: O que está errado e o que seria o certo
+      description: Cite obra, personagem e ano se for um crédito.
+    validations:
+      required: true

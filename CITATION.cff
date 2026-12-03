@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Se você usar este dataset, cite-o como abaixo e credite a Dublapédia, de onde os dados vêm (CC BY-SA 3.0)."
+title: "Dublagem Brasil: créditos da dublagem brasileira"
+type: dataset
+version: "2026-12"
+date-released: "2026-12-03"
+license: CC-BY-SA-3.0
+authors:
+  - name: "goul4rt"
+abstract: "Dataset aberto dos créditos da dublagem brasileira (dublador, personagem, obra e ano), extraído da Dublapédia, a wiki da comunidade sobre dublagem brasileira. Duas tabelas, em Parquet e SQLite, em edições datadas e imutáveis."
+repository-code: "https://github.com/goul4rt/dublagem-brasil"
+url: "https://huggingface.co/datasets/snowlew/dublagem-brasil"
+keywords:
+  - dublagem
+  - dubbing
+  - voice actors
+  - credits
+  - Brazilian Portuguese
+  - open data
+references:
+  - type: website
+    title: "Dublapédia"
+    authors:
+      - name: "Comunidade de editores da Dublapédia"
+    url: "https://dublagem.fandom.com"
+    notes: "Wiki de origem dos dados, escrita por sua comunidade de editores sob CC BY-SA 3.0."

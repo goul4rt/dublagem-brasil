@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Corrigir a fonte (Dublapédia)
+    url: https://dublagem.fandom.com
+    about: Se o crédito está errado na própria wiki de origem, corrija lá; a próxima edição herda a correção.
+  - name: Vulnerabilidade de segurança
+    url: https://github.com/goul4rt/dublagem-brasil/security/advisories/new
+    about: Relate falhas de segurança em privado, sem abrir issue pública.

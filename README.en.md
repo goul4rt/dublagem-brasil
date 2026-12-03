@@ -5,6 +5,7 @@
 [![Data: CC BY-SA 3.0](https://img.shields.io/badge/data-CC%20BY--SA%203.0-lightgrey.svg)](./ATTRIBUTION.md)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-yellow.svg)](./LICENSE)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-dataset-orange.svg)](https://huggingface.co/datasets/snowlew/dublagem-brasil)
+[![CI](https://github.com/goul4rt/dublagem-brasil/actions/workflows/ci.yml/badge.svg)](https://github.com/goul4rt/dublagem-brasil/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/goul4rt/dublagem-brasil)](https://github.com/goul4rt/dublagem-brasil/releases)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](./pyproject.toml)
 [![Support on Ko-fi](https://img.shields.io/badge/support-Ko--fi-ff5e5b.svg)](https://ko-fi.com/ogoul4rt)
@@ -21,6 +22,8 @@ Each edition is dated and immutable: the wiki changes, the edition does not. Wha
 - [How to use](#how-to-use)
 - [Known limitations](#known-limitations)
 - [How to regenerate](#how-to-regenerate)
+- [Editions and automatic updates](#editions-and-automatic-updates)
+- [How to cite](#how-to-cite)
 - [Contributing](#contributing)
 - [Support the project](#support-the-project)
 - [License and attribution](#license-and-attribution)
@@ -203,16 +206,41 @@ make construir EDICAO=2026-12  # builds dist/2026-12/
 make validar EDICAO=2026-12    # checks the files against schema/datapackage.yaml and the invariants
 make relatorio EDICAO=2026-12  # quality report and the generated blocks of the READMEs and the dataset card
 make testar                    # tests (invented wikitext, no network)
+make changelog EDICAO=2026-12  # adds the edition to CHANGELOG.md (ANTERIOR=<folder> for the diff)
+make semanal                   # the weekly job, by hand: reads the wiki and compares with the latest published edition
 make publicar EDICAO=2026-12   # dry run of publishing to GitHub and Hugging Face (PUBLICA=1 sends; needs HUGGING_FACE in .env)
+make preservar EDICAO=2026-12  # dry run of the Internet Archive copy (ENVIA=1 sends; needs IA_ACCESS_KEY and IA_SECRET_KEY in .env)
 ```
 
 `make ajuda` lists every target. The project uses [uv](https://docs.astral.sh/uv/) and Python 3.12 or newer. Settled decisions are in `docs/adr/` (in Portuguese) and the vocabulary is in `GLOSSARY.md`.
+
+## Editions and automatic updates
+
+One edition per month, dated and immutable. The [CHANGELOG.md](./CHANGELOG.md) (in Portuguese) lists, edition by edition, what changed in the data and in the parser.
+
+Every Monday a GitHub Actions job ([`semanal.yml`](./.github/workflows/semanal.yml)) reads the source wiki, builds the candidate edition and compares it with the latest published one. When the difference is relevant it opens or updates an issue with the summary and keeps the files as an artifact for 14 days. **The job never publishes**: the maintainer decides. To keep a copy outside GitHub and Hugging Face, `make preservar` sends the edition to the Internet Archive.
+
+## How to cite
+
+GitHub shows a "Cite this repository" button from [`CITATION.cff`](./CITATION.cff). In BibTeX:
+
+```bibtex
+@dataset{dublagem_brasil_2026,
+  title  = {Dublagem Brasil: créditos da dublagem brasileira},
+  author = {goul4rt},
+  year   = {2026},
+  note   = {Edition 2026-12. Data extracted from the Dublapédia (https://dublagem.fandom.com), CC BY-SA 3.0},
+  url    = {https://huggingface.co/datasets/snowlew/dublagem-brasil}
+}
+```
+
+Please also credit the [Dublapédia](https://dublagem.fandom.com) and its community of editors, where the data comes from.
 
 ## Contributing
 
 - **Wrong data**: if a credit is wrong on the source wiki, fix it there, on the voice actor's own page; the next edition inherits the fix. If the parser is at fault (the wiki is right and the dataset is wrong), open an [issue](https://github.com/goul4rt/dublagem-brasil/issues) with the page, the original line (`linha_original` column) and what was expected.
 - **Code**: see [CONTRIBUTING.md](./CONTRIBUTING.md). Run `make verificar` before opening a PR.
-- **People**: anyone listed who wants a correction or removal can open an issue; what personal data is kept is set in `docs/adr/0002-dados-de-pessoa.md`.
+- **People**: anyone listed who wants a correction or removal can open an issue (there is a dedicated template); security problems go through the private report described in [SECURITY.md](./SECURITY.md). What personal data is kept is set in `docs/adr/0002-dados-de-pessoa.md`.
 
 ## Support the project
 

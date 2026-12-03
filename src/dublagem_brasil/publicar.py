@@ -58,11 +58,14 @@ def plano_hf(raiz, edicao):
     return [(ficha, "README.md")] + [(dist / a, a) for a in ARQUIVOS_HF]
 
 
-def comandos_github(raiz, edicao, repo, notas):
+def comandos_github(raiz, edicao, repo, notas, existe=False):
+    """Comandos do GitHub. Se o repositório já existe (edições seguintes), só sobe o código, a tag e a release."""
     raiz, dist = pathlib.Path(raiz), pathlib.Path(raiz) / "dist" / edicao
-    return [
+    abrir = ["git", "push", "origin", "main"] if existe else \
         ["gh", "repo", "create", repo, "--public", "--description", DESCRICAO, "--source", str(raiz),
-         "--remote", "origin", "--push"],
+         "--remote", "origin", "--push"]
+    return [
+        abrir,
         ["git", "tag", edicao],
         ["git", "push", "origin", edicao],
         ["gh", "release", "create", edicao, *(str(dist / a) for a in ARQUIVOS_RELEASE), "--repo", repo,
@@ -98,11 +101,12 @@ class HfReal:
         self.api.create_tag(repo_id, tag=tag, repo_type="dataset")
 
 
-def publicar(raiz, edicao, repo_github, repo_hf, hf, executar, confirmar, token, arvore_limpa):
+def publicar(raiz, edicao, repo_github, repo_hf, hf, executar, confirmar, token, arvore_limpa,
+             repo_existe=lambda: False):
     """Ensaio (devolve o roteiro) ou publicação (`confirmar=True`). Falha antes de enviar qualquer coisa."""
     itens = plano_hf(raiz, edicao)
     notas = notas_da_edicao(raiz, edicao)
-    github = comandos_github(raiz, edicao, repo_github, notas)
+    github = comandos_github(raiz, edicao, repo_github, notas, existe=repo_existe())
     roteiro = ["GitHub:"] + ["  " + " ".join(c[:5]) + (" …" if len(c) > 5 else "") for c in github] + \
               [f"Hugging Face ({repo_hf}, dataset público):"] + \
               [f"  {destino}  <-  {origem.relative_to(raiz) if origem.is_relative_to(raiz) else origem}"
@@ -135,6 +139,7 @@ def main():
         print(publicar(
             RAIZ, edicao, REPO_GITHUB, REPO_HF, hf=hf, confirmar=confirmar, token=token,
             executar=lambda cmd: subprocess.run(cmd, check=True, cwd=RAIZ),
+            repo_existe=lambda: subprocess.run(["gh", "repo", "view", REPO_GITHUB], capture_output=True).returncode == 0,
             arvore_limpa=lambda: not subprocess.run(["git", "status", "--porcelain"], cwd=RAIZ, capture_output=True,
                                                     text=True, check=True).stdout.strip()))
     except ErroPublicar as e:

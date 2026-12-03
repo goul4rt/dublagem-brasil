@@ -1,0 +1,32 @@
+name: Pedido de correção ou retirada de pessoa
+description: Você aparece no dataset (ou representa quem aparece) e quer corrigir ou retirar um dado.
+labels: ["pessoa"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do dublador entram só nome, nome completo, polo e situação, todos de sua página pública na wiki de origem (`docs/adr/0002-dados-de-pessoa.md`). **Não cole documentos, telefones ou outros dados pessoais aqui**: esta issue é pública.
+  - type: input
+    id: pagina
+    attributes:
+      label: Página na wiki de origem
+      placeholder: "https://dublagem.fandom.com/wiki/..."
+    validations:
+      required: true
+  - type: dropdown
+    id: pedido
+    attributes:
+      label: O que você pede
+      options:
+        - Corrigir um dado
+        - Retirar meus dados do dataset
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    id: detalhe
+    attributes:
+      label: Detalhe
+      description: Qual coluna e o valor correto, se for correção. A retirada vale a partir da próxima edição; ajustar a página da wiki ajuda a manter a mudança.
+    validations:
+      required: true

@@ -103,3 +103,9 @@ def test_comandos_do_github_levam_a_tag_e_os_arquivos(raiz):
     assert ["git", "tag", "2026-12"] in cmds and ["git", "push", "origin", "2026-12"] in cmds
     release = next(c for c in cmds if c[:3] == ["gh", "release", "create"])
     assert "2026-12" in release and any(a.endswith("creditos.parquet") for a in release)
+
+
+def test_repositorio_existente_nao_tenta_criar_de_novo(raiz):
+    cmds = p.comandos_github(raiz, "2026-12", REPO, "Notas", existe=True)
+    assert cmds[0] == ["git", "push", "origin", "main"] and not any(c[:3] == ["gh", "repo", "create"] for c in cmds)
+    assert ["git", "tag", "2026-12"] in cmds

@@ -31,7 +31,8 @@ def sem_blocos(texto):
 
 def test_secoes_do_readme_na_ordem_do_padrao():
     assert em_ordem(["Números da edição", "Arquivos", "Dicionário de dados", "Como usar", "Limitações conhecidas",
-                     "Como regenerar", "Licença e atribuição"], secoes(README))
+                     "Como regenerar", "Edições e atualização automática", "Como citar", "Contribuindo", "Apoie o projeto",
+                     "Licença e atribuição"], secoes(README))
 
 
 def test_secoes_da_ficha_na_ordem_do_padrao():
@@ -74,7 +75,8 @@ def test_resumo_da_ficha_abre_em_ingles():
 
 def test_secoes_do_readme_em_ingles_espelham_as_do_portugues():
     assert em_ordem(["Edition numbers", "Files", "Data dictionary", "How to use", "Known limitations",
-                     "How to regenerate", "Contributing", "Support the project", "License and attribution"],
+                     "How to regenerate", "Editions and automatic updates", "How to cite", "Contributing",
+                     "Support the project", "License and attribution"],
                     secoes(README_EN))
     assert len(secoes(README_EN)) == len(secoes(README))
 
@@ -82,3 +84,34 @@ def test_secoes_do_readme_em_ingles_espelham_as_do_portugues():
 def test_os_dois_readmes_se_apontam_e_o_en_traz_a_atribuicao_em_ingles():
     assert "(./README.en.md)" in README and "(./README.md)" in README_EN
     assert "not affiliated with the Dublapédia or Fandom" in README_EN
+
+
+def test_arquivos_de_saude_e_citacao_existem():
+    for caminho in ("CITATION.cff", "SECURITY.md", "CODE_OF_CONDUCT.md", "CHANGELOG.md", "CONTRIBUTING.md",
+                    ".github/pull_request_template.md", ".github/workflows/ci.yml", ".github/workflows/semanal.yml",
+                    ".github/ISSUE_TEMPLATE/dado-errado.yml", ".github/ISSUE_TEMPLATE/erro-do-parser.yml",
+                    ".github/ISSUE_TEMPLATE/pedido-de-pessoa.yml", ".github/FUNDING.yml"):
+        assert (RAIZ / caminho).exists(), caminho
+
+
+def test_citation_cff_aponta_as_urls_e_a_licenca_do_dado():
+    cff = yaml.safe_load((RAIZ / "CITATION.cff").read_text())
+    assert cff["license"] == "CC-BY-SA-3.0" and cff["type"] == "dataset"
+    assert "goul4rt/dublagem-brasil" in cff["repository-code"] and "snowlew/dublagem-brasil" in cff["url"]
+
+
+def test_workflows_e_modelos_de_issue_sao_yaml_valido():
+    for caminho in (RAIZ / ".github").rglob("*.yml"):
+        assert isinstance(yaml.safe_load(caminho.read_text()), dict), caminho
+
+
+def test_workflow_semanal_nunca_publica():
+    texto = (RAIZ / ".github/workflows/semanal.yml").read_text()
+    for proibido in ("make publicar", "PUBLICA=1", "HUGGING_FACE", "gh release", "git push", "contents: write"):
+        assert proibido not in texto, proibido
+    assert "contents: read" in texto
+
+
+def test_changelog_tem_a_primeira_edicao_entre_os_marcadores():
+    texto = (RAIZ / "CHANGELOG.md").read_text()
+    assert "<!-- edicoes:inicio -->" in texto and "## 2026-12" in texto and "Primeira edição" in texto
