@@ -117,12 +117,12 @@ Pronto quando:
 - O YAML da ficha carrega com `yaml.safe_load` e traz os campos de `padrao.md`.
 - Todas as limitações da seção 7 da ficha em `padrao.md` estão escritas, e a contagem que sustenta cada uma está no bloco gerado.
 
-### [ ] T9. Fecho
+### [x] T9. Fecho
 
 Pronto quando:
 - Um clone limpo (`git clone . <pasta temporária>`) passa em `make testar`.
 - Com o cache presente, `make construir validar relatorio EDICAO=2026-12` roda do zero sem erro.
-- `git ls-files` não traz nada de `.cache/` nem de `dist/`, e `git grep -nE "[0-9]{1,3}(\.[0-9]{1,3}){3}|@gmail"` sai vazio.
+- `git ls-files` não traz nada de `.cache/` nem de `dist/`, e `git grep -nE "[0-9]{1,3}(\.[0-9]{1,3}){3}|@gmai[l]"` sai vazio.
 - A seção **Entrega** abaixo está preenchida: números finais da edição, o que mudou em relação à base de referência e o que ficou para o dono.
 
 ## Parada
@@ -173,6 +173,8 @@ Anote em **Bloqueios** e encerre quando:
 
 - 03/12/2026, T8 (README, ficha e atribuição): 7 testes novos em `tests/test_documentos.py` (215 no total). `README.md` (8 seções na ordem de `padrao.md`), `hf/README.md` (YAML da ficha carrega com `yaml.safe_load` e traz licença, idioma, categorias, tags e as duas `configs`; 10 seções na ordem, resumo em inglês primeiro) e `ATTRIBUTION.md`. Os blocos `numeros`, `dicionario` e `limitacoes` dos dois textos saem de `make relatorio` (rodar de novo não muda nada); o texto fora deles não cita contagem (um teste confere: nenhum número com milhar ou percentual fora de bloco e de código). Os três exemplos de uso (`datasets`, `pandas`, `sqlite3`) foram extraídos do próprio README, executados contra `dist/2026-12/` e a saída colada é idêntica à impressa (87 créditos de Márcio Simões para Samuel L. Jackson; Marco Ribeiro 62 vezes para Tom Hanks; Júlio Chaves 1.294 créditos entre os falecidos). Limitações da seção 7 de `padrao.md` escritas nos dois textos, cada uma com a conta no bloco gerado: 34 dubladores sem crédito, `personagem_pagina` em 7,23% e `obra_pagina` em 99,40%, 2.329 créditos com rótulo de versão na nota, `estudio` em 8,13%, 202 `situacao` desconhecidas; mais 45 estúdios como ator original, 143 links em `personagem`, 210 rótulos de versão no meio do papel, 20 `status` fora da tabela e 1 `BH`. Decisões: `datasets` e `pandas` entram só nos exemplos (`uv run --with`), não como dependência do projeto; os endereços do GitHub e do Hugging Face usam `goul4rt/dublagem-brasil` e só valem depois que o dono publicar.
 
+- 03/12/2026, T9 (fecho): clone limpo (`git clone` em pasta temporária) passa em `make testar` (215 testes); com o cache presente, `rm -rf dist` seguido de `make construir validar relatorio EDICAO=2026-12` roda sem erro e deixa a árvore igual; `git ls-files` (37 arquivos) não traz nada de `.cache/` nem de `dist/`; `git grep` de IP e e-mail pessoal sai vazio. Ajuste: o critério escrevia o padrão `@gmail` por inteiro e por isso o grep achava o próprio plano; passou a `@gmai[l]`, que não casa com o próprio texto. Seção Entrega preenchida com os números finais, o que mudou em relação à referência e o que fica com o dono.
+
 ## Bloqueios
 
 ### T5: o critério de 95% de `polo` não era atingível só com UF brasileira (03/12/2026) — RESOLVIDO
@@ -188,4 +190,28 @@ Todos os outros critérios de T5 passam. Não marquei T5 e não segui para T6. F
 
 ## Entrega
 
-<!-- preenchido em T9 -->
+<!-- números de `dist/2026-12/edicao.json` e de `docs/qualidade/2026-12.md`; nada digitado de memória -->
+
+**A edição `2026-12` está pronta em `dist/2026-12/` (fora do git), nada publicado.**
+
+| | |
+|---|---|
+| Extração | 03/12/2026, 3.867 páginas da `Categoria:Dubladores`, 86 requisições no total (limite da etapa: 300) |
+| `creditos.parquet` | 265.133 créditos, 13 colunas, 9,8 MB |
+| `dubladores.parquet` | 3.867 dubladores, 8 colunas, 116 KB |
+| `dublagem-brasil.sqlite` | as duas tabelas, 70 MB, índices em `dublador`, `obra` e `ator_original` |
+| `linhas-nao-lidas.csv` | 2.781 linhas de trabalho que não viraram crédito (mais 11.265 só com obra e ano) |
+| Testes | 215 passam; um clone limpo (`git clone`) passa em `make testar` |
+| Ciclo do zero | `make construir validar relatorio EDICAO=2026-12` roda sem erro com o cache presente; `make validar` confere colunas e tipos, zero duplicatas, `ano_ini <= ano_fim`, Parquet = SQLite e o mesmo sha256 em duas construções |
+| Higiene | `git ls-files` sem `.cache/` nem `dist/`; `git grep` de IP e e-mail pessoal sai vazio |
+
+**O que mudou em relação à base de referência do espelho** (`docs/qualidade/comparacao-espelho.md`): 259.698 créditos contra 265.133 e 99,59% da referência reencontrados (258.627). A diferença tem causa nomeada: 39.550 créditos de "vozes adicionais" com grafia unificada (4d), 941 rótulos de versão que foram para `nota` (4b), 5.382 créditos de páginas editadas desde a referência, 1.656 de páginas novas e 776 duplicatas removidas (4e). Ator original sobe de 188.949 para 193.146 créditos (4a: só estúdio ou obra comprovados saem, nunca pessoa). Ficaram de novo: `obra_pagina` (99,40%), `nota`, `polo_exterior` (coluna nova, decisão do dono) e a tabela `dubladores` inteira, com `situacao` e `polo`. Um achado de T6: 24 créditos com intervalo de anos escrito de trás para frente na wiki foram reordenados.
+
+**Limitações conhecidas** (contagens em `docs/qualidade/2026-12.md` e nos blocos do README e da ficha): 45 créditos com estúdio como ator original (Keywords Studios, Maximal Studio), 143 com endereço de internet dentro de `personagem`, 210 com rótulo de versão no meio do papel, `estudio` em 8,13% dos créditos, `personagem_pagina` em 7,23%, 202 dubladores com `situacao` desconhecida, 20 textos de `status` fora da tabela e 1 `polo_exterior` com erro de grafia da origem (`BH`).
+
+**Com o dono** (nada disso foi feito, e nada é publicado sem o pedido "publica"):
+- Avisar o admin da wiki de origem.
+- Criar conta e token de escrita no Hugging Face.
+- Conferir os endereços `goul4rt/dublagem-brasil` do README, da ficha e do BibTeX: valem só depois de criar os repositórios (GitHub e Hugging Face) com esse nome, ou devem ser trocados.
+- Dizer "publica": criar o repositório no GitHub, subir o dataset e marcar a tag `2026-12`.
+- Decidir se o par Pat Kiernan → Ricardo Rossatto (98 créditos, o 1º dos pares) e Eamon Brennan → Cafi Balloussier (68) merecem conferência na wiki: aparecem à frente de Tom Hanks e Eddie Murphy, o que vale um olhar humano antes da ficha ir ao ar.
