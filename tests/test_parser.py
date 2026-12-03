@@ -203,3 +203,38 @@ def test_outros_genericos_ficam_como_estao():
 def test_vozes_adicionais_soma_com_nota_do_small():
     [c] = _um("*[[A]] (2001) - Vozes Adicionais <small>(ep. 3)</small>")
     assert c["nota"] == "ep. 3"
+
+
+# --- T4e: duplicatas ---
+from dublagem_brasil.parser import remover_duplicatas
+
+
+def test_credito_identico_e_removido_e_contado():
+    linha = "*[[A]] (2001) - Heitor (Ator Fictício)"
+    creditos = parsear("X", "==Trabalhos==\n" + linha + "\n" + linha)[0]
+    unicos, removidos = remover_duplicatas(creditos)
+    assert len(unicos) == 1 and removidos == 1
+
+
+def test_carrie_yukiji_e_carrie_megumi_han_continuam_dois_creditos():
+    creditos = _um("*[[Anime Fictício]] (2001) - Carrie (Yukiji), Carrie (Megumi Han)")
+    unicos, removidos = remover_duplicatas(creditos)
+    assert len(creditos) == 2 and len(unicos) == 2 and removidos == 0
+
+
+def test_ano_diferente_ou_dublador_diferente_nao_e_duplicata():
+    a = dict(dublador="X", obra="O", personagem="P", ator_original=None, ano_ini=2000, ano_fim=2000)
+    unicos, removidos = remover_duplicatas([a, {**a, "ano_ini": 2001}, {**a, "dublador": "Y"}, {**a, "ano_fim": None}])
+    assert len(unicos) == 4 and removidos == 0
+
+
+def test_ator_diferente_nao_e_duplicata():
+    a = dict(dublador="X", obra="O", personagem="P", ator_original="A B", ano_ini=2000, ano_fim=2000)
+    assert remover_duplicatas([a, {**a, "ator_original": "C D"}])[1] == 0
+
+
+def test_mantem_o_primeiro_e_a_ordem():
+    a = dict(dublador="X", obra="O", personagem="P", ator_original=None, ano_ini=2000, ano_fim=2000, nota="primeiro")
+    unicos, _ = remover_duplicatas([a, {**a, "nota": "segundo"}, {**a, "personagem": "Q"}])
+    assert unicos[0]["nota"] == "primeiro"
+    assert [u["personagem"] for u in unicos] == ["P", "Q"]

@@ -62,7 +62,7 @@ Pronto quando:
 - Pelo menos 99% dos créditos da referência são reencontrados, **ou** todo grupo de diferença acima de 0,1% do total tem causa nomeada e três exemplos.
 - O relatório é gerado inteiro pelo comando.
 
-### [ ] T4. Ajustes do parser
+### [x] T4. Ajustes do parser
 
 Um ajuste por commit, cada um com teste antes do código e a contagem de antes e depois no Registro.
 
@@ -156,6 +156,10 @@ Anote em **Bloqueios** e encerre quando:
 - 03/12/2026, T4c (página da obra): 3 testes novos (linkada, texto, âncora e underline). Créditos com `obra_pagina`: 0 → 264.312 de 265.909 (99,4%), 37.251 páginas de obra distintas; os 1.597 restantes têm obra em texto. Obra e obra_pagina coincidem quando linkada.
 
 - 03/12/2026, T4d (papel genérico): 17 testes novos. Grafias distintas de "vozes adicionais": 201 → 1 (`Vozes adicionais`, 44.405 créditos, 18 a mais que antes por corrigir o regex `vozes?` que não pegava "Voz adicional"); genéricos distintos no total: 398 → 198. O sufixo (`{{Pequena|(BKS)}}`, "- Delart", "(Turquia)") vai para `nota`: créditos com nota 19.607 → 19.872. O teste herdado de `demo()` passou a esperar o rótulo novo (mudança intencional).
+
+- 03/12/2026, T4e (duplicatas): 5 testes novos, incluindo "Carrie (Yukiji), Carrie (Megumi Han)" que permanece como dois créditos. **776 créditos removidos** (chave: dublador, obra, personagem, ator_original, ano_ini, ano_fim; fica o primeiro): 265.909 → 265.133. `parser.ler_bruto()` passa a ser o caminho único bruto → créditos (parsear, excluir_nao_atores, remover_duplicatas).
+
+- 03/12/2026, **T4 inteira**: 71 testes passam. `make comparar` normaliza a referência pelas mesmas regras e mostra um grupo por ajuste: 4d reconcilia 39.550 créditos (grafia de "vozes adicionais"), 4b reconcilia 941 (rótulo de versão); 4a e 4e não mudam a chave e saem como totais (ator original: 188.949 na referência, 193.146 na nova; 776 duplicatas). Reencontro final **99,60%** (258.650 de 259.698); o que falta é página editada (954), renomeada (91) e removida (3).
 
 ## Bloqueios
 

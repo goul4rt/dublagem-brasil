@@ -164,3 +164,44 @@ def excluir_nao_atores(creditos, dubladores=()):
         if c["ator_original"] in nao_ator:
             c["ator_original"], c["origem"] = None, None
     return creditos
+
+
+CHAVE_DUPLICATA = ("dublador", "obra", "personagem", "ator_original", "ano_ini", "ano_fim")
+
+
+def remover_duplicatas(creditos):
+    """Tira o crédito repetido: só quando os seis campos da chave coincidem.
+
+    Mantém o primeiro e a ordem. Devolve (créditos, quantos foram removidos). "Carrie
+    (Yukiji), Carrie (Megumi Han)" continua sendo dois créditos, porque o personagem ou o
+    ator original difere.
+    """
+    vistos, unicos = set(), []
+    for c in creditos:
+        k = tuple(c[campo] for campo in CHAVE_DUPLICATA)
+        if k not in vistos:
+            vistos.add(k)
+            unicos.append(c)
+    return unicos, len(creditos) - len(unicos)
+
+
+def ler_bruto(caminho):
+    """`dubladores.jsonl` -> créditos prontos, na ordem do bruto.
+
+    Aplica, nesta ordem, `parsear`, `excluir_nao_atores` e `remover_duplicatas`.
+    Devolve um dict: `creditos`, `paginas` (linhas do bruto por título), `nao_lidas`
+    (lista de (dublador, linha)), `so_obra` e `duplicatas` (quantas foram removidas).
+    """
+    import json
+    paginas, creditos, nao_lidas, so_obra = {}, [], [], 0
+    with open(caminho) as f:
+        for linha in f:
+            d = json.loads(linha)
+            paginas[d["titulo"]] = d
+            c, ruins, sem = parsear(d["titulo"], d["texto"])
+            creditos += c
+            nao_lidas += ruins
+            so_obra += sem
+    excluir_nao_atores(creditos, paginas)
+    creditos, duplicatas = remover_duplicatas(creditos)
+    return dict(creditos=creditos, paginas=paginas, nao_lidas=nao_lidas, so_obra=so_obra, duplicatas=duplicatas)
