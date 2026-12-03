@@ -1,5 +1,7 @@
 # Dublagem Brasil
 
+> [English](./README.en.md)
+
 [![Dados: CC BY-SA 3.0](https://img.shields.io/badge/dados-CC%20BY--SA%203.0-lightgrey.svg)](./ATTRIBUTION.md)
 [![Código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-yellow.svg)](./LICENSE)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-dataset-orange.svg)](https://huggingface.co/datasets/snowlew/dublagem-brasil)

@@ -26,7 +26,7 @@ make verificar   # testes + validação da edição em dist/
 
 ## Regras de rede
 
-A única rede que o extrator usa é a API pública da wiki de origem, com o agente `dublagem-brasil/<versão>`, lotes de 50 páginas e uma requisição por segundo. Não mude isso sem registrar no plano.
+A única rede que o extrator usa é a API pública da wiki de origem, com o agente `dublagem-brasil/<versão>`, lotes de 50 páginas e uma requisição por segundo. Não mude isso sem abrir uma issue para discutir.
 
 ## Edições
 

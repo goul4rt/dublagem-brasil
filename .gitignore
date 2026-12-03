@@ -8,3 +8,10 @@ __pycache__/
 .playwright-mcp/
 .claude/settings.local.json
 .env
+# material de trabalho local, fora do repositório público
+AGENTS.md
+CLAUDE.md
+docs/plano/
+docs/qualidade/comparacao-espelho.md
+src/dublagem_brasil/comparar.py
+tests/test_comparar.py

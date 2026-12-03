@@ -1,8 +1,8 @@
 """Lê a lista de trabalhos de uma página de dublador e devolve créditos.
 
-Vem de `dubladopedia/scripts/elenco-extrair.py`, com o comportamento intacto:
-`parsear` transforma o wikitext de uma página em créditos, e `excluir_nao_atores`
-aplica a regra de exclusão que lá ficava em `normalizar()`.
+`parsear` transforma o wikitext de uma página em créditos; `excluir_nao_atores` apaga o ator
+original que é comprovadamente estúdio ou obra; `remover_duplicatas` tira o crédito repetido;
+`ler_bruto` junta os três sobre o arquivo baixado da wiki de origem.
 """
 import re
 

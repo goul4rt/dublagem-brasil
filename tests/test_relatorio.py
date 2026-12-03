@@ -98,3 +98,19 @@ def test_bloco_limitacoes_cobre_cada_limitacao_da_ficha(dist):
     for trecho in ("sem nenhum crédito", "`personagem_pagina`", "redublagem não modelada", "`estudio`",
                    "`situacao` desconhecida", "`polo_exterior` igual a `BH`"):
         assert trecho in md
+
+
+def test_blocos_em_ingles_usam_rotulos_numeros_e_descricoes_em_ingles(dist):
+    n = r.calcular(dist)
+    campos = esquema.carregar()
+    assert "| Column | Type | Required | Filled | Description |" in r.bloco_dicionario(n, campos, "en")
+    assert "Title of the voice actor's page" in r.bloco_dicionario(n, campos, "en")
+    assert "Credits" in r.bloco_numeros(n, "en") and "extracted on 2026-12-03" in r.bloco_numeros(n, "en")
+    assert "Duplicate credits removed" in r.bloco_limitacoes(n, "en")
+    assert r.milhar(265133, "en") == "265,133" and r.pct(1, 3, "en") == "33.33%"
+
+
+def test_todo_campo_do_dicionario_tem_descricao_em_ingles():
+    for tabela, campos in esquema.carregar().items():
+        for f in campos:
+            assert f.get("description_en"), f"{tabela}.{f['name']} sem description_en"

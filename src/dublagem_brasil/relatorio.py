@@ -24,7 +24,8 @@ EXEMPLOS = 20
 TOPO = 10
 ESTUDIOS_CONHECIDOS = ("Keywords Studios", "Maximal Studio")
 VERSAO_NO_PAPEL = re.compile(r"\d+ª\s*(?:re)?dublagem|redublagem", re.I)
-BLOCOS = {"README.md": ("numeros", "dicionario", "limitacoes"), "hf/README.md": ("numeros", "dicionario", "limitacoes")}
+TRES = ("numeros", "dicionario", "limitacoes")
+BLOCOS = {"README.md": ("pt", TRES), "README.en.md": ("en", TRES), "hf/README.md": ("pt", TRES)}
 
 
 def _data(iso):
@@ -172,52 +173,79 @@ def relatorio_md(n):
     return "\n".join(md)
 
 
-def bloco_numeros(n):
+def _data_en(iso):
+    return iso or "unknown date"
+
+
+def bloco_numeros(n, lang="pt"):
+    L = lambda pt, en: pt if lang == "pt" else en
+    ator = next(x["preenchidas"] for x in n["colunas"]["creditos"] if x["coluna"] == "ator_original")
+    data = _data(n["data_extracao"]) if lang == "pt" else _data_en(n["data_extracao"])
     return "\n".join(_tabela(["", ""], [
-        ("Edição", f"`{n['edicao']}`, extraída em {_data(n['data_extracao'])}"),
-        ("Créditos", milhar(n["creditos"])), ("Dubladores", milhar(n["dubladores"])),
-        ("Obras distintas", milhar(n["obras"])), ("Atores originais distintos", milhar(n["atores_originais"])),
-        ("Créditos com ator original", pct(next(x["preenchidas"] for x in n["colunas"]["creditos"]
-                                                if x["coluna"] == "ator_original"), n["creditos"])),
-        ("Dubladores com polo (UF ou exterior)", pct(n["polo"]["brasil"] + n["polo"]["exterior"], n["dubladores"]))]))
+        (L("Edição", "Edition"), f"`{n['edicao']}`, " + L(f"extraída em {data}", f"extracted on {data}")),
+        (L("Créditos", "Credits"), milhar(n["creditos"], lang)),
+        (L("Dubladores", "Voice actors"), milhar(n["dubladores"], lang)),
+        (L("Obras distintas", "Distinct works"), milhar(n["obras"], lang)),
+        (L("Atores originais distintos", "Distinct original actors"), milhar(n["atores_originais"], lang)),
+        (L("Créditos com ator original", "Credits with an original actor"), pct(ator, n["creditos"], lang)),
+        (L("Dubladores com polo (UF ou exterior)", "Voice actors with a hub (Brazilian state or abroad)"),
+         pct(n["polo"]["brasil"] + n["polo"]["exterior"], n["dubladores"], lang))]))
 
 
-def bloco_dicionario(n, campos):
+def bloco_dicionario(n, campos, lang="pt"):
+    L = lambda pt, en: pt if lang == "pt" else en
     preenchida = {t: {x["coluna"]: x for x in linhas} for t, linhas in n["colunas"].items()}
     md = []
     for tabela, lista in campos.items():
-        md += [f"### `{tabela}`", "", "| Coluna | Tipo | Obrigatória | Preenchida | Descrição |", "|---|---|---|---:|---|"]
+        md += [f"### `{tabela}`", "",
+               L("| Coluna | Tipo | Obrigatória | Preenchida | Descrição |", "| Column | Type | Required | Filled | Description |"),
+               "|---|---|---|---:|---|"]
         for f in lista:
             x = preenchida[tabela][f["name"]]
-            md.append(f"| `{f['name']}` | {f['type']} | {'sim' if f.get('required') else 'não'} | "
-                      f"{pct(x['preenchidas'], x['total'])} | {f['description']} |")
+            descricao = f["description"] if lang == "pt" else f.get("description_en", f["description"])
+            obrig = L("sim", "yes") if f.get("required") else L("não", "no")
+            md.append(f"| `{f['name']}` | {f['type']} | {obrig} | {pct(x['preenchidas'], x['total'], lang)} | {descricao} |")
         md.append("")
     return "\n".join(md).rstrip()
 
 
-def _preenchida(n, tabela, coluna):
+def _preenchida(n, tabela, coluna, lang="pt"):
     x = next(x for x in n["colunas"][tabela] if x["coluna"] == coluna)
-    return pct(x["preenchidas"], x["total"])
+    return pct(x["preenchidas"], x["total"], lang)
 
 
-def bloco_limitacoes(n):
+def bloco_limitacoes(n, lang="pt"):
     """Uma linha por limitação da ficha: a conta que a sustenta."""
-    lim = n["limitacoes"]
-    return "\n".join(_tabela(["O que mede", "Quantos"], [
-        ("Dubladores com página e sem nenhum crédito", milhar(n["dubladores"] - n["dubladores_com_credito"])),
-        ("Créditos com `personagem_pagina` preenchida", _preenchida(n, "creditos", "personagem_pagina")),
-        ("Créditos com `obra_pagina` preenchida", _preenchida(n, "creditos", "obra_pagina")),
-        ("Créditos com rótulo de versão na `nota` (redublagem não modelada)", milhar(lim["versao_na_nota"])),
-        ("Créditos com rótulo de versão no meio de `personagem`", milhar(lim["versao_no_papel"])),
-        ("Créditos com `estudio` preenchido", pct(lim["cobertura_estudio"]["preenchidas"], lim["cobertura_estudio"]["total"])),
-        ("Créditos com estúdio (Keywords Studios, Maximal Studio) lido como ator original", milhar(lim["estudios_como_ator"])),
-        ("Créditos com endereço de internet dentro de `personagem`", milhar(lim["personagem_com_link"])),
-        ("Créditos sem ano", milhar(lim["sem_ano"])),
-        ("Dubladores com `situacao` desconhecida", milhar(n["situacoes"].get("desconhecido", 0))),
-        ("Páginas com `status` fora da tabela de situação", milhar(lim["status_fora_da_tabela"])),
-        ("Dubladores com `polo_exterior` igual a `BH`", milhar(lim["polo_exterior_bh"])),
-        ("Linhas de trabalho não lidas", milhar(n["linhas_nao_lidas"])),
-        ("Créditos repetidos removidos", milhar(n["duplicatas_removidas"]))], ["---", "---:"]))
+    L = lambda pt, en: pt if lang == "pt" else en
+    lim, m = n["limitacoes"], lambda v: milhar(v, lang)
+    return "\n".join(_tabela([L("O que mede", "What it measures"), L("Quantos", "How many")], [
+        (L("Dubladores com página e sem nenhum crédito", "Voice actors with a page and no credits"),
+         m(n["dubladores"] - n["dubladores_com_credito"])),
+        (L("Créditos com `personagem_pagina` preenchida", "Credits with `personagem_pagina` filled"),
+         _preenchida(n, "creditos", "personagem_pagina", lang)),
+        (L("Créditos com `obra_pagina` preenchida", "Credits with `obra_pagina` filled"),
+         _preenchida(n, "creditos", "obra_pagina", lang)),
+        (L("Créditos com rótulo de versão na `nota` (redublagem não modelada)",
+           "Credits with a version label in `nota` (redubbing is not modelled)"), m(lim["versao_na_nota"])),
+        (L("Créditos com rótulo de versão no meio de `personagem`",
+           "Credits with a version label in the middle of `personagem`"), m(lim["versao_no_papel"])),
+        (L("Créditos com `estudio` preenchido", "Credits with `estudio` filled"),
+         pct(lim["cobertura_estudio"]["preenchidas"], lim["cobertura_estudio"]["total"], lang)),
+        (L("Créditos com estúdio (Keywords Studios, Maximal Studio) lido como ator original",
+           "Credits where a studio (Keywords Studios, Maximal Studio) was read as the original actor"),
+         m(lim["estudios_como_ator"])),
+        (L("Créditos com endereço de internet dentro de `personagem`", "Credits with a web address inside `personagem`"),
+         m(lim["personagem_com_link"])),
+        (L("Créditos sem ano", "Credits without a year"), m(lim["sem_ano"])),
+        (L("Dubladores com `situacao` desconhecida", "Voice actors with unknown `situacao`"),
+         m(n["situacoes"].get("desconhecido", 0))),
+        (L("Páginas com `status` fora da tabela de situação", "Pages with a `status` outside the status table"),
+         m(lim["status_fora_da_tabela"])),
+        (L("Dubladores com `polo_exterior` igual a `BH`", "Voice actors with `polo_exterior` equal to `BH`"),
+         m(lim["polo_exterior_bh"])),
+        (L("Linhas de trabalho não lidas", "Work lines not read"), m(n["linhas_nao_lidas"])),
+        (L("Créditos repetidos removidos", "Duplicate credits removed"), m(n["duplicatas_removidas"]))],
+        ["---", "---:"]))
 
 
 def substituir_bloco(texto, nome, conteudo):
@@ -229,14 +257,14 @@ def substituir_bloco(texto, nome, conteudo):
 
 
 def atualizar_blocos(raiz, n, campos):
-    """Troca os blocos gerados em README.md e hf/README.md; devolve os arquivos tocados."""
-    conteudos = {"numeros": bloco_numeros(n), "dicionario": bloco_dicionario(n, campos),
-                 "limitacoes": bloco_limitacoes(n)}
+    """Troca os blocos gerados nos READMEs e na ficha; devolve os arquivos tocados."""
     tocados = []
-    for arq, nomes in BLOCOS.items():
+    for arq, (lang, nomes) in BLOCOS.items():
         caminho = pathlib.Path(raiz) / arq
         if not caminho.exists():
             continue
+        conteudos = {"numeros": bloco_numeros(n, lang), "dicionario": bloco_dicionario(n, campos, lang),
+                     "limitacoes": bloco_limitacoes(n, lang)}
         texto = caminho.read_text()
         for nome in nomes:
             texto = substituir_bloco(texto, nome, conteudos[nome])

@@ -17,46 +17,59 @@ resources:
           type: string
           required: true
           description: Título da página do dublador na wiki de origem. Chave para `dubladores.nome`.
+          description_en: "Title of the voice actor's page on the source wiki. Key to `dubladores.nome`."
         - name: obra
           type: string
           required: true
           description: Obra dublada. É o título da página linkada, ou o texto da linha quando não há link.
+          description_en: "Dubbed work. The title of the linked page, or the line's text when there is no link."
         - name: obra_pagina
           type: string
           description: Título da página da obra na wiki de origem. Vazio quando a obra aparece só em texto.
+          description_en: "Title of the work's page on the source wiki. Empty when the work appears only as text."
         - name: ano_ini
           type: integer
           description: Primeiro ano da dublagem. Vazio quando a linha não traz ano.
+          description_en: "First year of the dubbing. Empty when the line has no year."
         - name: ano_fim
           type: integer
           description: Último ano da dublagem. Vazio quando a obra segue em exibição ("Presente") ou a linha não traz ano.
+          description_en: "Last year of the dubbing. Empty when the work is still airing (\"Presente\") or the line has no year."
         - name: personagem
           type: string
           description: Papel dublado, como escrito na wiki. Vazio quando a linha só informa a versão ("2ª Dublagem").
+          description_en: "Dubbed role as written on the wiki. Empty when the line only states the version (\"2ª Dublagem\")."
         - name: personagem_pagina
           type: string
           description: Título da página do personagem. Vazio quando o personagem não tem link.
+          description_en: "Title of the character's page. Empty when the character has no link."
         - name: ator_original
           type: string
           description: Ator que fez o papel no original, quando a wiki informa por cabeçalho, parênteses ou link.
+          description_en: "Actor who played the role in the original, when the wiki states it by heading, parentheses or link."
         - name: generico
           type: integer
           constraints:
             enum: [0, 1]
           description: 1 para crédito sem personagem definido ("Vozes adicionais", "Coro", rótulo de versão); 0 nos demais.
+          description_en: "1 for a credit with no defined character (\"Vozes adicionais\", \"Coro\", a version label); 0 otherwise."
         - name: nota
           type: string
           description: Observação da linha, como "ep. 79", o rótulo de versão ou o sufixo de "Vozes adicionais".
+          description_en: "Remark on the line, such as \"ep. 79\", the version label or the suffix of \"Vozes adicionais\"."
         - name: estudio
           type: string
           description: Estúdio de dublagem, quando a linha o linka. Cobertura baixa.
+          description_en: "Dubbing studio, when the line links it. Low coverage."
         - name: secao
           type: string
           description: Cabeçalho da seção da página onde o crédito aparece ("Filmes", "Séries"), como escrito na wiki.
+          description_en: "Heading of the page section where the credit appears (\"Filmes\", \"Séries\"), as written on the wiki."
         - name: linha_original
           type: string
           required: true
           description: Linha de trabalho da página, no wikitext original, de onde o crédito saiu. Serve para auditar a leitura.
+          description_en: "The page's work line, in the original wikitext, that the credit came from. Use it to audit the parsing."
   - name: dubladores
     path: dubladores.parquet
     description: Um dublador por linha, uma para cada página da categoria de dubladores. Só dados profissionais (ADR 0002).
@@ -66,29 +79,37 @@ resources:
           type: string
           required: true
           description: Título da página do dublador na wiki de origem. Chave de `creditos.dublador`.
+          description_en: "Title of the voice actor's page on the source wiki. Key of `creditos.dublador`."
         - name: nome_completo
           type: string
           description: Nome completo, quando o infobox traz.
+          description_en: "Full name, when the infobox gives it."
         - name: polo
           type: string
           description: UF brasileira de atuação, a do primeiro lugar listado. Vazio quando o primeiro lugar não é brasileiro ou não há lugar.
+          description_en: "Brazilian state (UF) where the actor works: that of the first place listed. Empty when the first place is not Brazilian or there is none."
         - name: polo_exterior
           type: string
           description: Sigla de estado ou país de atuação no exterior (FL, CA, AR), a do primeiro lugar listado, como escrita na wiki. Nunca preenchida junto com `polo`.
+          description_en: "State or country code abroad (FL, CA, AR) of the first place listed, as written on the wiki. Never filled together with `polo`."
         - name: polos
           type: string
           description: Todos os lugares de atuação informados, separados por "; ", como escritos na wiki.
+          description_en: "All places of work listed, separated by \"; \", as written on the wiki."
         - name: situacao
           type: string
           required: true
           constraints:
             enum: [ativo, inativo, falecido, desconhecido]
           description: Situação na data da extração, lida do campo `status` do infobox.
+          description_en: "Status on the extraction date, read from the infobox `status` field: ativo (active), inativo (inactive), falecido (deceased) or desconhecido (unknown)."
         - name: pagina_url
           type: string
           required: true
           description: Endereço da página do dublador na wiki de origem.
+          description_en: "Address of the voice actor's page on the source wiki."
         - name: revisao_id
           type: integer
           required: true
           description: Revisão da página no momento da extração.
+          description_en: "Revision of the page at extraction time."

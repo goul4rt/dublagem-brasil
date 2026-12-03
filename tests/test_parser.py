@@ -1,4 +1,4 @@
-"""Os asserts de demo() do parser original, um teste para cada."""
+"""Parser de wikitext. Páginas e nomes fictícios."""
 from dublagem_brasil.parser import parsear
 
 PAGINA = """==Trabalhos em Dublagem==

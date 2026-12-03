@@ -10,10 +10,6 @@ Dataset aberto dos créditos da dublagem brasileira, extraído da Dublapédia (w
 A Dublapédia hospedada no Fandom (dublagem.fandom.com), de onde todo o conteúdo é extraído.
 _Avoid_: Dublapédia (sozinho), Fandom, o site
 
-**Espelho**:
-A cópia da wiki de origem que rodou em dublapedia.com. Não é fonte do dataset.
-_Avoid_: Dublapédia, o site, a wiki
-
 **Edição**:
 Uma publicação do dataset, datada pelo mês da extração e imutável depois de publicada.
 _Avoid_: versão, snapshot, foto, release

@@ -3,7 +3,7 @@
     uv run --group publicar python -m dublagem_brasil.publicar 2026-12            # ensaio
     uv run --group publicar python -m dublagem_brasil.publicar 2026-12 --publica  # envia de verdade
 
-Publicar é ato do dono (AGENTS.md): este módulo só envia com `--publica`, que o Makefile
+Publicar é decisão do mantenedor: este módulo só envia com `--publica`, que o Makefile
 passa apenas com `PUBLICA=1`. O token do Hugging Face vem de `HUGGING_FACE` no `.env`
 (ignorado pelo git) ou do ambiente. Antes de qualquer envio: a edição precisa passar em
 `validar`, a árvore do git precisa estar limpa e o token precisa ser da conta dona do repositório.
