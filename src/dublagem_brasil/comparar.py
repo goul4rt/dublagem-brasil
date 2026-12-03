@@ -11,6 +11,7 @@ import sqlite3
 
 from . import parser
 from .baixar import BRUTO, RAIZ
+from .formato import milhar as _milhar, pct as _pct
 
 REFERENCIA = pathlib.Path.home() / "orca/projects/dubladopedia/.cache/elenco/elenco.sqlite"
 SAIDA = RAIZ / "docs/qualidade/comparacao-espelho.md"
@@ -107,14 +108,6 @@ def comparar(referencia, creditos, titulos):
             "grupos": {l: g for l, g in grupos.items() if g}, "ajustados": ajustados,
             "paginas_ref": len(ref_dubs), "paginas_novo": len(novo_dubs),
             "renomeadas": renomes}
-
-
-def _pct(n, total):
-    return f"{100 * n / total:.2f}".replace(".", ",") + "%" if total else "0,00%"
-
-
-def _milhar(n):
-    return f"{n:,}".replace(",", ".")
 
 
 def _exemplos(g):
