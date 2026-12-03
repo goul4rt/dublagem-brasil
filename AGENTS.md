@@ -12,7 +12,7 @@ Pipeline que gera o dataset aberto dos créditos da dublagem brasileira, extraí
 - **Rede**: só leitura de `https://dublagem.fandom.com/api.php` e instalação de pacotes. O extrator se identifica sempre como `dublagem-brasil/<versão>` e consulta o cache antes da rede.
 - **Tudo fica nesta máquina**: commits locais, sem remoto. Publicar no GitHub ou no Hugging Face é ato do dono, pedido a cada vez.
 - **Dado bruto mora em `.cache/`**, fora do git. Testes usam trechos de wikitext inventados, com nomes fictícios.
-- **Pessoas**: de um dublador entram nome, nome completo, polo e situação (`docs/adr/0002`).
+- **Pessoas**: de um dublador entram nome, nome completo, polo (UF ou `polo_exterior`) e situação (`docs/adr/0002`).
 - **Só créditos em texto**: áudio, imagem e voz estão fora do projeto.
 - **`~/orca/projects/dubladopedia` é só leitura**: fonte do parser e da base de referência.
 - **Números** em README, ficha e relatório saem de comando, nunca digitados.

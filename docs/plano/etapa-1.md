@@ -30,7 +30,7 @@ Números da base de referência, para sanidade: 3.726 páginas de dublador, 224.
 
 `creditos`: `dublador`, `obra`, `obra_pagina`, `ano_ini`, `ano_fim`, `personagem`, `personagem_pagina`, `ator_original`, `generico`, `nota`, `estudio`, `secao`, `linha_original`.
 
-`dubladores`: `nome`, `nome_completo`, `polo`, `polos`, `situacao`, `pagina_url`, `revisao_id`.
+`dubladores`: `nome`, `nome_completo`, `polo`, `polo_exterior`, `polos`, `situacao`, `pagina_url`, `revisao_id`.
 
 ## Tarefas
 
@@ -78,14 +78,14 @@ Pronto quando (tarefa inteira): `make testar` passa e `make comparar` continua e
 
 Uma linha por página da categoria, lida do infobox (campos `nome_completo`, `lugar_onde_exerce_dublagem`, `status`).
 
-- `polo`: sigla de duas letras do primeiro lugar listado, UF brasileira ou, no exterior, estado/país (decisão do dono em 03/12/2026); `polos`: todos os lugares na ordem da wiki, separados por `; `.
+- `polo`: sigla da UF do primeiro lugar listado, só se for brasileiro; `polo_exterior`: sigla de duas letras (estado ou país) do primeiro lugar quando ele é fora do Brasil, vazio caso contrário (decisão do dono em 03/12/2026); `polos`: todos os lugares na ordem da wiki, separados por `; `.
 - `situacao`: `ativo`, `inativo`, `falecido` ou `desconhecido`. A tabela de conversão fica no código com um teste por valor; texto não reconhecido vira `desconhecido`.
 - `pagina_url` e `revisao_id` vêm do bruto.
 
 Pronto quando:
 - Um teste falha se a tabela tiver qualquer coluna fora da lista de **Tabelas da edição**.
 - Há uma linha por página do bruto, e todo `creditos.dublador` existe em `dubladores.nome`.
-- `polo` está preenchido em pelo menos 95% das linhas e é sempre sigla de duas letras maiúsculas ou vazio.
+- `polo` ou `polo_exterior` está preenchido em pelo menos 95% das linhas; `polo` é sempre sigla de UF ou vazio, `polo_exterior` é sempre duas letras maiúsculas ou vazio, e nenhuma linha tem os dois.
 - O Registro lista os textos de `status` e de lugar que não foram reconhecidos, com contagem.
 
 ### [ ] T6. Construir e validar a edição
@@ -165,11 +165,13 @@ Anote em **Bloqueios** e encerre quando:
 
 - 03/12/2026, T5 (**concluída**): decisão do dono: `polo` aceita sigla estrangeira. `sigla()` tenta UF brasileira, depois a sigla de duas letras escrita após a vírgula, depois nomes por extenso (Flórida, Argentina, Portugal) e cinco cidades sem sigla (Los Angeles, Miami, Orlando, Buenos Aires, Lisboa). 158 testes passam. **`polo` preenchido: 3.790 de 3.867 (98,01%)**, sempre duas letras maiúsculas: Brasil 3.555, exterior 235 (FL 97, CA 65, AR 58, PT 8, NY 2, GA 2, WA 1, MX 1, BH 1). Sem polo: 77 (65 sem lugar, 5 sem infobox, 7 com lugar sem sigla, como "home office", "Canadá", "Dublin, Irlanda"). Limitações a levar para a ficha (T8): `polo` mistura UF e sigla estrangeira, e há colisão possível entre siglas (CA = Califórnia, nunca Canadá); o único `BH` é cidade escrita errada na origem. `nome_completo` preenchido em 2.080 linhas.
 
+- 03/12/2026, T5 (revisão a pedido do dono): `polo` voltou a ser só UF brasileira e a sigla do exterior ganhou coluna própria, **`polo_exterior`** (a lista de colunas de `dubladores` passa de 7 para 8; ADR 0002, plano, AGENTS.md e glossário atualizados, e o teste trava a lista nova). 168 testes passam. `polo` 3.555 (91,93%), `polo_exterior` 235, **união 3.790 (98,01%)**, nenhuma linha com os dois, nenhuma sigla do exterior igual a UF. Exterior: FL 97, CA 65, AR 58, PT 8, NY 2, GA 2, WA 1, MX 1, BH 1. Substitui a limitação "polo mistura UF e sigla estrangeira" da linha anterior. Sobra para a ficha (T8): `BH` é erro de grafia da origem (cidade brasileira) e a sigla do exterior é a escrita pela wiki, sem padronizar entre estado e país.
+
 ## Bloqueios
 
 ### T5: o critério de 95% de `polo` não era atingível só com UF brasileira (03/12/2026) — RESOLVIDO
 
-**Resolvido pelo dono em 03/12/2026: `polo` aceita sigla estrangeira (opção 3).** Texto original do bloqueio:
+**Resolvido pelo dono em 03/12/2026: sigla estrangeira em coluna própria, `polo_exterior` (variação da opção 3, sem misturar com `polo`).** Texto original do bloqueio:
 
 `polo` fica preenchido em 3.555 das 3.867 linhas (91,93%). Das 312 sem polo: 65 não informam lugar, 5 não têm infobox e o resto atua no exterior, sem UF brasileira (Miami, Buenos Aires, Los Angeles, Orlando, Lisboa). Mesmo usando o primeiro lugar *com* UF (leitura mais folgada que a do plano), o teto seria 3.584 (92,68%). Os dados não chegam a 95%, e o código não é o limite.
 

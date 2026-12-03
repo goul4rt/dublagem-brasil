@@ -7,7 +7,7 @@ import re
 import urllib.parse
 
 URL_BASE = "https://dublagem.fandom.com/wiki/"
-COLUNAS = ["nome", "nome_completo", "polo", "polos", "situacao", "pagina_url", "revisao_id"]
+COLUNAS = ["nome", "nome_completo", "polo", "polo_exterior", "polos", "situacao", "pagina_url", "revisao_id"]
 UFS = {"AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE",
        "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"}
 # Cidades escritas sem UF na wiki de origem; só as que aparecem assim.
@@ -134,10 +134,10 @@ SIGLA_ESTRANGEIRA = {"arg": "AR", "argentina": "AR", "portugal": "PT", "flórida
 CIDADE_ESTRANGEIRA = {"los angeles": "CA", "miami": "FL", "orlando": "FL", "buenos aires": "AR", "lisboa": "PT"}
 
 
-def sigla(lugar):
-    """Sigla de duas letras do lugar: UF brasileira ou, no exterior, estado/país ("FL", "AR")."""
-    if (brasil := uf(lugar)):
-        return brasil
+def sigla_exterior(lugar):
+    """Sigla de duas letras de um lugar fora do Brasil ("FL", "AR"); vazio se não houver."""
+    if uf(lugar):
+        return None
     ultimo = lugar.rpartition(",")[2].strip()
     if len(ultimo) == 2 and ultimo.isalpha():
         return ultimo.upper()
@@ -145,8 +145,13 @@ def sigla(lugar):
 
 
 def polo(lista):
-    """Sigla do primeiro lugar listado; vazio se não há lugar ou ele não tem sigla reconhecível."""
-    return sigla(lista[0]) if lista else None
+    """UF brasileira do primeiro lugar listado; vazio se não há lugar ou ele é do exterior."""
+    return uf(lista[0]) if lista else None
+
+
+def polo_exterior(lista):
+    """Sigla do primeiro lugar listado quando ele é fora do Brasil; vazio caso contrário."""
+    return sigla_exterior(lista[0]) if lista else None
 
 
 def url(titulo):
@@ -157,7 +162,7 @@ def linha(pagina):
     ib = infobox(pagina["texto"])
     onde = lugares(ib.get("lugar_onde_exerce_dublagem"))
     return {"nome": pagina["titulo"], "nome_completo": limpar(ib.get("nome_completo")),
-            "polo": polo(onde), "polos": "; ".join(onde) or None,
+            "polo": polo(onde), "polo_exterior": polo_exterior(onde), "polos": "; ".join(onde) or None,
             "situacao": situacao(limpar(ib.get("status"))),
             "pagina_url": url(pagina["titulo"]), "revisao_id": pagina["revid"]}
 

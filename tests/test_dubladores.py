@@ -3,7 +3,7 @@ import pytest
 
 from dublagem_brasil import dubladores as d
 
-COLUNAS = ["nome", "nome_completo", "polo", "polos", "situacao", "pagina_url", "revisao_id"]
+COLUNAS = ["nome", "nome_completo", "polo", "polo_exterior", "polos", "situacao", "pagina_url", "revisao_id"]
 
 
 def pagina(titulo="Dublador Fictício", infobox="", revid=42, texto=None):
@@ -63,20 +63,31 @@ def test_polo_e_a_uf_do_primeiro_lugar():
     assert d.polo(["Porto Alegre, RS", "São Paulo, SP"]) == "RS"
 
 
-@pytest.mark.parametrize("lugares", [[], ["Lugar Fictício"], ["Canadá"], ["Los angelinos"]])
-def test_polo_vazio_quando_o_primeiro_lugar_nao_tem_sigla(lugares):
+@pytest.mark.parametrize("lugares", [[], ["Lugar Fictício"], ["Canadá"], ["Miami, FL"], ["Buenos Aires, AR"], ["Los Angeles"]])
+def test_polo_so_vale_para_uf_brasileira(lugares):
     assert d.polo(lugares) is None
 
 
 @pytest.mark.parametrize("lugar,sigla", [("Miami, FL", "FL"), ("Buenos Aires, AR", "AR"), ("Tóquio, JP", "JP"),
                                          ("Buenos Aires, ARG", "AR"), ("Miami, Flórida", "FL"),
                                          ("Lisboa, Portugal", "PT"), ("Los Angeles", "CA"), ("Lisboa", "PT")])
-def test_polo_do_exterior_e_a_sigla_de_duas_letras(lugar, sigla):
-    assert d.polo([lugar]) == sigla
+def test_polo_exterior_e_a_sigla_de_duas_letras(lugar, sigla):
+    assert d.polo_exterior([lugar]) == sigla
 
 
-def test_uf_brasileira_tem_prioridade_sobre_a_sigla_do_exterior():
-    assert d.polo(["Belém, PA"]) == "PA" and d.polo(["Curitiba, PR"]) == "PR"
+@pytest.mark.parametrize("lugares", [[], ["Lugar Fictício"], ["Canadá"], ["Curitiba, PR"], ["Belém, PA"], ["São Paulo"]])
+def test_polo_exterior_vazio_sem_sigla_ou_quando_o_lugar_e_brasileiro(lugares):
+    assert d.polo_exterior(lugares) is None
+
+
+def test_so_o_primeiro_lugar_conta_nos_dois_polos():
+    assert d.polo(["Miami, FL", "São Paulo, SP"]) is None and d.polo_exterior(["Miami, FL", "São Paulo, SP"]) == "FL"
+    assert d.polo(["São Paulo, SP", "Miami, FL"]) == "SP" and d.polo_exterior(["São Paulo, SP", "Miami, FL"]) is None
+
+
+def test_polo_e_polo_exterior_nunca_vem_juntos():
+    for lugares in (["Belém, PA"], ["Miami, FL"], ["Lisboa"], ["Curitiba, PR"], []):
+        assert d.polo(lugares) is None or d.polo_exterior(lugares) is None
 
 
 def test_polo_aceita_virgula_sem_espaco_e_minuscula():
@@ -93,14 +104,14 @@ def test_linha_completa():
                "|lugar_onde_exerce_dublagem=Curitiba, PR {{Bandeira|PR}}<br>São Paulo, SP\n|status=Ativa em dublagem\n"
                "|nascimento=1 de janeiro de 1970\n|família=[[Alguém]] (pai)", revid=777)
     assert d.linha(p) == {"nome": "Dublador Fictício (dublador)", "nome_completo": "Fulano de Tal Silva",
-                          "polo": "PR", "polos": "Curitiba, PR; São Paulo, SP", "situacao": "ativo",
+                          "polo": "PR", "polo_exterior": None, "polos": "Curitiba, PR; São Paulo, SP", "situacao": "ativo",
                           "pagina_url": "https://dublagem.fandom.com/wiki/Dublador_Fict%C3%ADcio_(dublador)",
                           "revisao_id": 777}
 
 
 def test_pagina_sem_infobox_ainda_gera_linha():
     r = d.linha(pagina(texto="Só texto"))
-    assert r["situacao"] == "desconhecido" and r["polo"] is None and r["polos"] is None and r["nome_completo"] is None
+    assert r["situacao"] == "desconhecido" and r["polo"] is None and r["polo_exterior"] is None and r["polos"] is None and r["nome_completo"] is None
 
 
 def test_linha_so_tem_as_colunas_da_adr_0002():
@@ -156,3 +167,8 @@ def test_lugares_separados_por_hr_e_br_maiusculo():
                                                ("Em coma", False), ("Desconhecido", True)])
 def test_status_reconhecido_separa_tabela_de_texto_solto(texto, reconhecido):
     assert d.status_reconhecido(texto) is reconhecido
+
+
+def test_linha_de_dublador_no_exterior():
+    r = d.linha(pagina(infobox="|lugar_onde_exerce_dublagem=Miami, FL {{Bandeira|FL}}<br>São Paulo, SP\n|status=Ativo"))
+    assert r["polo"] is None and r["polo_exterior"] == "FL" and r["polos"] == "Miami, FL; São Paulo, SP"

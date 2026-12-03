@@ -55,8 +55,12 @@ _Avoid_: observação, detalhe
 ### Dubladores
 
 **Polo**:
-Lugar onde o dublador exerce a dublagem, como sigla de duas letras do primeiro lugar listado na wiki de origem: UF brasileira (`SP`) ou, no exterior, estado ou país (`FL`, `AR`).
+Lugar onde o dublador exerce a dublagem, como sigla da UF do primeiro lugar listado na wiki de origem (`SP`). Vazio quando esse lugar é fora do Brasil; aí vale o polo exterior.
 _Avoid_: praça, cidade, base
+
+**Polo exterior**:
+Sigla de duas letras (estado ou país, como `FL` ou `AR`) do primeiro lugar listado quando ele é fora do Brasil. Nunca vem junto com o polo.
+_Avoid_: polo estrangeiro, país
 
 **Situação**:
 Se o dublador está ativo, inativo ou falecido na data da extração.
