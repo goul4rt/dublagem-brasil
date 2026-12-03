@@ -149,6 +149,8 @@ Anote em **Bloqueios** e encerre quando:
 
 - 03/12/2026, T3: parser inalterado dá 265.909 créditos (2.781 linhas não lidas, 3.867 páginas) contra 259.698 da referência; **258.527 reencontrados (99,55%)**. Diferença: 1.168 ausentes (1.077 página editada, 91 renomeada, 3 removida) e 7.377 a mais (5.491 editada, 1.658 nova, 228 renomeada). Obs.: o relatório mostra link de IMDb dentro de `personagem` (`İpek ([https://www.imdb.com/...])`), defeito de leitura fora do roteiro de T4; anotado para T4b/T7 se aparecer nos números. Decisão: renomeada = sobreposição ≥50% de (obra, personagem, ano) entre página só-da-referência e página só-nova; `make comparar` lê a referência em modo somente leitura.
 
+- 03/12/2026, T4a (ator original): 6 testes novos. Regra nova: sai de ator original só nome que aparece ≥3 vezes como estúdio ou ≥3 vezes como obra e não é dublador. Créditos com ator original: 193.308 → 193.721 (+413). Ryan Reynolds 0 → 60, Alice Braga 0 → 15; DuBrasil, Delart e Herbert Richers continuam 0. Sobram como ator dois estúdios raros (Keywords Studios, 37 créditos; Maximal Studio, 8): aceito, vira limitação da ficha.
+
 ## Bloqueios
 
 <!-- vazio enquanto não houver -->

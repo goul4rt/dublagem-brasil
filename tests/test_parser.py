@@ -62,3 +62,43 @@ def test_anos_ate_presente_e_obra_pelo_alvo_do_link():
 def test_secao_e_nenhuma_linha_ruim():
     l, r, _ = _pagina()
     assert l[2]["secao"] == "Séries" and r == []
+
+
+# --- T4a: ator original só descarta estúdio ou obra comprovados, nunca pessoa ---
+from dublagem_brasil.parser import excluir_nao_atores
+
+
+def _c(dublador="Ana", obra="Obra", ator=None, estudio=None):
+    return dict(dublador=dublador, obra=obra, ator_original=ator, origem="linha" if ator else None, estudio=estudio)
+
+
+def _atores(creditos):
+    return [c["ator_original"] for c in excluir_nao_atores(creditos)]
+
+
+def test_ator_que_tambem_e_dublador_continua_ator():
+    assert _atores([_c(ator="Bia Fictícia"), _c(dublador="Bia Fictícia", obra="Outra")]) == ["Bia Fictícia", None]
+
+
+def test_nome_que_aparece_uma_vez_como_obra_continua_ator():
+    assert _atores([_c(ator="Caio Fictício"), _c(obra="Caio Fictício")]) == ["Caio Fictício", None]
+
+
+def test_obra_recorrente_deixa_de_ser_ator():
+    creditos = [_c(ator="Saga Fictícia")] + [_c(dublador=f"D{i}", obra="Saga Fictícia") for i in range(3)]
+    assert _atores(creditos)[0] is None
+
+
+def test_estudio_recorrente_deixa_de_ser_ator():
+    creditos = [_c(ator="Estúdio Fictício")] + [_c(dublador=f"D{i}", estudio="Estúdio Fictício") for i in range(3)]
+    assert _atores(creditos)[0] is None
+
+
+def test_pessoa_citada_em_small_poucas_vezes_continua_ator():
+    creditos = [_c(ator="Duda Fictícia")] + [_c(dublador=f"D{i}", estudio="Duda Fictícia") for i in range(2)]
+    assert _atores(creditos)[0] == "Duda Fictícia"
+
+
+def test_dublador_com_muito_estudio_continua_ator():
+    creditos = [_c(ator="Edu Fictício")] + [_c(dublador="Edu Fictício", estudio="Edu Fictício") for _ in range(5)]
+    assert _atores(creditos)[0] == "Edu Fictício"

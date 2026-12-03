@@ -113,18 +113,29 @@ def parsear(titulo, texto):
     return linhas, ruins, sem_personagem
 
 
-def excluir_nao_atores(creditos):
-    """Apaga o ator original de quem também aparece como estúdio, obra ou dublador.
+# Quantas vezes um nome precisa aparecer como estúdio ou como obra para deixar de ser ator.
+MIN_ESTUDIO = 3
+MIN_OBRA = 3
 
-    Regra herdada de `normalizar()`: "Personagem ([[Delart]])" e "===[[Naruto]]==="
-    parecem ator e não são. Altera os créditos no lugar e os devolve.
+
+def excluir_nao_atores(creditos, dubladores=()):
+    """Apaga o ator original que é comprovadamente estúdio ou obra, nunca pessoa.
+
+    "Personagem ([[Delart]])" e "===[[Naruto]]===" parecem ator e não são. Um nome só
+    sai se aparece ao menos `MIN_ESTUDIO` vezes como estúdio ou `MIN_OBRA` vezes como
+    obra, e nunca se é dublador (ex.: Alice Braga). Um nome que aparece uma ou duas
+    vezes em `<small>` ou como obra (ex.: Ryan Reynolds) continua sendo pessoa.
+    Altera os créditos no lugar e os devolve.
     """
-    nao_ator = set()
+    pessoas = set(dubladores) | {c["dublador"] for c in creditos}
+    como_estudio, como_obra = {}, {}
     for c in creditos:
         if c["estudio"] is not None:
-            nao_ator.add(c["estudio"])
-        nao_ator.add(c["obra"])
-        nao_ator.add(c["dublador"])
+            como_estudio[c["estudio"]] = como_estudio.get(c["estudio"], 0) + 1
+        como_obra[c["obra"]] = como_obra.get(c["obra"], 0) + 1
+    nao_ator = {n for n, k in como_estudio.items() if k >= MIN_ESTUDIO} | \
+               {n for n, k in como_obra.items() if k >= MIN_OBRA}
+    nao_ator -= pessoas
     for c in creditos:
         if c["ator_original"] in nao_ator:
             c["ator_original"], c["origem"] = None, None

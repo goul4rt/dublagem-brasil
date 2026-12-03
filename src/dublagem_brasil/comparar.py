@@ -127,7 +127,7 @@ def carregar_novos():
         d = json.loads(linha)
         titulos.add(d["titulo"])
         creditos += parser.parsear(d["titulo"], d["texto"])[0]
-    return parser.excluir_nao_atores(creditos), titulos
+    return parser.excluir_nao_atores(creditos, titulos), titulos
 
 
 def main():
