@@ -155,6 +155,8 @@ Anote em **Bloqueios** e encerre quando:
 
 - 03/12/2026, T4c (página da obra): 3 testes novos (linkada, texto, âncora e underline). Créditos com `obra_pagina`: 0 → 264.312 de 265.909 (99,4%), 37.251 páginas de obra distintas; os 1.597 restantes têm obra em texto. Obra e obra_pagina coincidem quando linkada.
 
+- 03/12/2026, T4d (papel genérico): 17 testes novos. Grafias distintas de "vozes adicionais": 201 → 1 (`Vozes adicionais`, 44.405 créditos, 18 a mais que antes por corrigir o regex `vozes?` que não pegava "Voz adicional"); genéricos distintos no total: 398 → 198. O sufixo (`{{Pequena|(BKS)}}`, "- Delart", "(Turquia)") vai para `nota`: créditos com nota 19.607 → 19.872. O teste herdado de `demo()` passou a esperar o rótulo novo (mudança intencional).
+
 ## Bloqueios
 
 <!-- vazio enquanto não houver -->

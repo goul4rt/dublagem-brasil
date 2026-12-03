@@ -42,7 +42,7 @@ def test_barra_dentro_de_link_nao_divide():
 def test_ator_em_texto_e_papel_generico_na_mesma_linha():
     l2 = parsear("X", "==Trabalhos==\n*[[A]] (2001) - Michio (Kōji Yusa); Vozes Adicionais")[0]
     assert [(x["personagem"], x["ator_original"], x["generico"]) for x in l2] == [
-        ("Michio", "Kōji Yusa", 0), ("Vozes Adicionais", None, 1)]
+        ("Michio", "Kōji Yusa", 0), ("Vozes adicionais", None, 1)]
 
 
 def test_vozes_adicionais_sozinho_e_generico():
@@ -163,3 +163,43 @@ def test_obra_em_texto_deixa_pagina_vazia():
 def test_obra_com_ancora_e_underline_normaliza_o_alvo():
     [c] = _um("*[[Toy_Story_2#Elenco]] (1999) - Woody")
     assert c["obra_pagina"] == "Toy Story 2"
+
+
+# --- T4d: papel genérico "Vozes adicionais" ---
+import pytest
+
+
+@pytest.mark.parametrize("grafia", [
+    "Vozes Adicionais", "vozes adicionais", "Vozes adicionais", "vozes Adicionais",
+    "Vozes Adicionias", "Vozes Adicionas", "Vozes Adicionai", "Voz adicional", "Vozes Adicionais.",
+])
+def test_grafias_de_vozes_adicionais_viram_um_rotulo(grafia):
+    [c] = _um(f"*[[A]] (2001) - {grafia}")
+    assert c["personagem"] == "Vozes adicionais" and c["generico"] == 1 and c["nota"] is None
+
+
+@pytest.mark.parametrize("grafia,nota", [
+    ("Vozes Adicionais {{Pequena|(Chulengo)}}", "Chulengo"),
+    ("Vozes Adicionais {{Pequena2|(BKS)}}", "BKS"),
+    ("Vozes Adicionais - Delart", "Delart"),
+    ("Vozes Adicionais (Turquia)", "Turquia"),
+    ("vozes adicionais [Redublagem]", "Redublagem"),
+])
+def test_sufixo_de_vozes_adicionais_vai_para_nota(grafia, nota):
+    [c] = _um(f"*[[A]] (2001) - {grafia}")
+    assert c["personagem"] == "Vozes adicionais" and c["nota"] == nota
+
+
+@pytest.mark.parametrize("grafia", ["Vozes Adicionais ()", "Vozes Adicionais (?)"])
+def test_sufixo_sem_texto_e_descartado(grafia):
+    assert _um(f"*[[A]] (2001) - {grafia}")[0]["nota"] is None
+
+
+def test_outros_genericos_ficam_como_estao():
+    [c] = _um("*[[A]] (2001) - Coro")
+    assert c["personagem"] == "Coro" and c["generico"] == 1
+
+
+def test_vozes_adicionais_soma_com_nota_do_small():
+    [c] = _um("*[[A]] (2001) - Vozes Adicionais <small>(ep. 3)</small>")
+    assert c["nota"] == "ep. 3"

@@ -24,9 +24,13 @@ TAGS = re.compile(r"<[^>]+>")
 # "(... [[Ator]])" no fim de um personagem, fora de <small>: ator original inline
 ATOR_INLINE = re.compile(r"^(?P<pers>.*?)\s*\(\s*\[\[(?P<ator>[^\]|#]+)(?:\|[^\]]*)?\]\]\s*\)\s*$")
 # Papel genérico: crédito sem personagem definido.
-GENERICO = re.compile(r"^(vozes? adicion|coro\b|\d+ª (re)?dublagem|redublagem|dublagem original|abertura|encerramento|músicas?\b|canç)", re.I)
+GENERICO = re.compile(r"^(voz(?:es)? adicion|coro\b|\d+ª (re)?dublagem|redublagem|dublagem original|abertura|encerramento|músicas?\b|canç)", re.I)
 # Rótulo de versão no começo do papel: não é personagem, é nota ("2ª Dublagem", "Redublagem Netflix").
 VERSAO = re.compile(r"^(\d+ª\s*(re)?dublagem|redublagem|dublagem original)", re.I)
+# Qualquer grafia de "vozes adicionais" (inclui typos: Adicionias, Adicionas) vira o rótulo único.
+VOZES = re.compile(r"^voz(?:es)?\s+adicion\w*(?P<resto>.*)$", re.I)
+ROTULO_VOZES = "Vozes adicionais"
+MODELO = re.compile(r"\{\{[^|{}]*\|([^{}]*)\}\}")
 # Cabeçalhos que agrupam por TIPO, não por ator. Qualquer cabeçalho que seja só
 # um link e não esteja aqui é tratado como ator original (===[[Tom Hanks]]===).
 SECOES_INICIO = ("trabalhos", "dublagem", "filmografia")
@@ -38,6 +42,12 @@ def plano(s):
     s = LINK.sub(lambda m: (m.group(2) or m.group(1)).strip(), s)
     s = TAGS.sub("", s).replace("'''", "").replace("''", "")
     return re.sub(r"\s+", " ", s).strip()
+
+
+def sufixo(resto):
+    """Sobra depois do rótulo: "{{Pequena|(BKS)}}" -> "BKS"; só pontuação -> None."""
+    t = MODELO.sub(r"\1", resto).strip(" .-–—:;,()[]")
+    return t if re.search(r"\w", t) else None
 
 
 def alvo(s):
@@ -116,6 +126,10 @@ def parsear(titulo, texto):
             if VERSAO.match(pers):
                 notas.append(pers)
                 pers, generico = None, 1
+            elif (v := VOZES.match(pers)):
+                if (sobra := sufixo(v.group("resto"))):
+                    notas.append(sobra)
+                pers, generico = ROTULO_VOZES, 1
             linhas.append(dict(dublador=titulo, obra=obra, obra_pagina=obra_pagina, ano_ini=ano_ini, ano_fim=ano_fim,
                                personagem=pers, personagem_pagina=None if pers is None else alvo(p),
                                ator_original=ator, origem=origem, generico=generico,
