@@ -188,7 +188,7 @@ Conteúdo extraído da Dublapédia (https://dublagem.fandom.com), escrita por su
   author       = {goul4rt},
   year         = {2026},
   note         = {Edição 2026-12. Dados extraídos da Dublapédia (https://dublagem.fandom.com), CC BY-SA 3.0},
-  url          = {https://huggingface.co/datasets/goul4rt/dublagem-brasil}
+  url          = {https://huggingface.co/datasets/snowlew/dublagem-brasil}
 }
 ```
 

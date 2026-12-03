@@ -5,10 +5,11 @@ from dublagem_brasil import construir as c
 from dublagem_brasil import publicar as p
 
 REPO = "dono/dublagem-brasil"
+REPO_HF = "dono-hf/dublagem-brasil"
 
 
 class HfFalso:
-    def __init__(self, usuario="dono"):
+    def __init__(self, usuario="dono-hf"):
         self.usuario, self.chamadas = usuario, []
 
     def whoami(self):
@@ -55,17 +56,17 @@ def test_plano_recusa_edicao_que_nao_valida(raiz):
 
 def test_ensaio_nao_toca_a_rede(raiz):
     hf, comandos = HfFalso(), []
-    texto = p.publicar(raiz, "2026-12", REPO, hf=hf, executar=comandos.append, confirmar=False, token="x",
+    texto = p.publicar(raiz, "2026-12", REPO, REPO_HF, hf=hf, executar=comandos.append, confirmar=False, token="x",
                        arvore_limpa=lambda: True)
     assert hf.chamadas == [] and comandos == [] and "ensaio" in texto.lower()
 
 
 def test_publica_na_ordem_certa(raiz):
     hf, comandos = HfFalso(), []
-    p.publicar(raiz, "2026-12", REPO, hf=hf, executar=comandos.append, confirmar=True, token="hf_x",
+    p.publicar(raiz, "2026-12", REPO, REPO_HF, hf=hf, executar=comandos.append, confirmar=True, token="hf_x",
                arvore_limpa=lambda: True)
     assert [c[0] if isinstance(c, tuple) else c for c in hf.chamadas] == ["whoami", "criar_repo", "enviar", "marcar"]
-    assert hf.chamadas[-1] == ("marcar", REPO, "2026-12")
+    assert hf.chamadas[-1] == ("marcar", REPO_HF, "2026-12")
     assert comandos[0][:3] == ["gh", "repo", "create"] and "--public" in comandos[0]
     assert any(c[:3] == ["gh", "release", "create"] for c in comandos)
     # GitHub primeiro (o README aponta para ele), Hugging Face depois
@@ -75,7 +76,7 @@ def test_publica_na_ordem_certa(raiz):
 def test_sem_token_nao_envia_nada(raiz):
     hf, comandos = HfFalso(), []
     with pytest.raises(p.ErroPublicar, match="HUGGING_FACE"):
-        p.publicar(raiz, "2026-12", REPO, hf=hf, executar=comandos.append, confirmar=True, token="",
+        p.publicar(raiz, "2026-12", REPO, REPO_HF, hf=hf, executar=comandos.append, confirmar=True, token="",
                    arvore_limpa=lambda: True)
     assert hf.chamadas == [] and comandos == []
 
@@ -83,7 +84,7 @@ def test_sem_token_nao_envia_nada(raiz):
 def test_token_de_outra_conta_nao_envia_nada(raiz):
     hf, comandos = HfFalso(usuario="outro"), []
     with pytest.raises(p.ErroPublicar, match="outro"):
-        p.publicar(raiz, "2026-12", REPO, hf=hf, executar=comandos.append, confirmar=True, token="hf_x",
+        p.publicar(raiz, "2026-12", REPO, REPO_HF, hf=hf, executar=comandos.append, confirmar=True, token="hf_x",
                    arvore_limpa=lambda: True)
     assert hf.chamadas == ["whoami"] and comandos == []
 
@@ -91,7 +92,7 @@ def test_token_de_outra_conta_nao_envia_nada(raiz):
 def test_arvore_suja_nao_publica(raiz):
     hf, comandos = HfFalso(), []
     with pytest.raises(p.ErroPublicar, match="commit"):
-        p.publicar(raiz, "2026-12", REPO, hf=hf, executar=comandos.append, confirmar=True, token="hf_x",
+        p.publicar(raiz, "2026-12", REPO, REPO_HF, hf=hf, executar=comandos.append, confirmar=True, token="hf_x",
                    arvore_limpa=lambda: False)
     assert hf.chamadas == [] and comandos == []
 

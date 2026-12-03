@@ -18,7 +18,8 @@ import sys
 from . import relatorio, validar
 from .baixar import RAIZ
 
-REPO = "goul4rt/dublagem-brasil"
+REPO_GITHUB = "goul4rt/dublagem-brasil"
+REPO_HF = "snowlew/dublagem-brasil"
 DESCRICAO = "Dataset aberto dos créditos da dublagem brasileira, extraído da Dublapédia (CC BY-SA 3.0)"
 VARIAVEL = "HUGGING_FACE"
 ARQUIVOS_HF = ("creditos.parquet", "dubladores.parquet", "dublagem-brasil.sqlite")
@@ -97,13 +98,13 @@ class HfReal:
         self.api.create_tag(repo_id, tag=tag, repo_type="dataset")
 
 
-def publicar(raiz, edicao, repo, hf, executar, confirmar, token, arvore_limpa):
+def publicar(raiz, edicao, repo_github, repo_hf, hf, executar, confirmar, token, arvore_limpa):
     """Ensaio (devolve o roteiro) ou publicação (`confirmar=True`). Falha antes de enviar qualquer coisa."""
     itens = plano_hf(raiz, edicao)
     notas = notas_da_edicao(raiz, edicao)
-    github = comandos_github(raiz, edicao, repo, notas)
+    github = comandos_github(raiz, edicao, repo_github, notas)
     roteiro = ["GitHub:"] + ["  " + " ".join(c[:5]) + (" …" if len(c) > 5 else "") for c in github] + \
-              [f"Hugging Face ({repo}, dataset público):"] + \
+              [f"Hugging Face ({repo_hf}, dataset público):"] + \
               [f"  {destino}  <-  {origem.relative_to(raiz) if origem.is_relative_to(raiz) else origem}"
                for origem, destino in itens] + [f"  tag {edicao}"]
     if not confirmar:
@@ -112,15 +113,15 @@ def publicar(raiz, edicao, repo, hf, executar, confirmar, token, arvore_limpa):
         raise ErroPublicar(f"{VARIAVEL} vazio: coloque o token de escrita do Hugging Face no .env")
     if not arvore_limpa():
         raise ErroPublicar("há mudanças sem commit; faça o commit antes de publicar, para a tag apontar para o que sobe")
-    dono = repo.split("/")[0]
+    dono = repo_hf.split("/")[0]
     conta = hf.whoami()
     if conta != dono:
-        raise ErroPublicar(f"o token é da conta '{conta}', mas o repositório é de '{dono}'")
+        raise ErroPublicar(f"o token é da conta '{conta}', mas o repositório do Hugging Face é de '{dono}'")
     for comando in github:
         executar(comando)
-    hf.criar_repo(repo)
-    hf.enviar(repo, itens, f"Edição {edicao}")
-    hf.marcar(repo, edicao)
+    hf.criar_repo(repo_hf)
+    hf.enviar(repo_hf, itens, f"Edição {edicao}")
+    hf.marcar(repo_hf, edicao)
     return "PUBLICADO:\n" + "\n".join(roteiro)
 
 
@@ -132,7 +133,7 @@ def main():
     try:
         hf = HfReal(token) if confirmar and token else None
         print(publicar(
-            RAIZ, edicao, REPO, hf=hf, confirmar=confirmar, token=token,
+            RAIZ, edicao, REPO_GITHUB, REPO_HF, hf=hf, confirmar=confirmar, token=token,
             executar=lambda cmd: subprocess.run(cmd, check=True, cwd=RAIZ),
             arvore_limpa=lambda: not subprocess.run(["git", "status", "--porcelain"], cwd=RAIZ, capture_output=True,
                                                     text=True, check=True).stdout.strip()))

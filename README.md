@@ -1,6 +1,6 @@
 # Dublagem Brasil
 
-Dataset aberto dos créditos da dublagem brasileira — quem dublou quem, em qual obra e em que ano —, extraído da [Dublapédia](https://dublagem.fandom.com) (a wiki da dublagem brasileira, no Fandom) e organizado em duas tabelas. A ficha do dataset fica no [Hugging Face](https://huggingface.co/datasets/goul4rt/dublagem-brasil) (ainda não publicada); este repositório guarda o pipeline que gera cada edição.
+Dataset aberto dos créditos da dublagem brasileira — quem dublou quem, em qual obra e em que ano —, extraído da [Dublapédia](https://dublagem.fandom.com) (a wiki da dublagem brasileira, no Fandom) e organizado em duas tabelas. A ficha do dataset fica no [Hugging Face](https://huggingface.co/datasets/snowlew/dublagem-brasil) (ainda não publicada); este repositório guarda o pipeline que gera cada edição.
 
 ## Números da edição
 

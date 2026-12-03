@@ -214,6 +214,6 @@ Todos os outros critérios de T5 passam. Não marquei T5 e não segui para T6. F
 **Com o dono** (nada disso foi feito, e nada é publicado sem o pedido "publica"):
 - Avisar o admin da wiki de origem.
 - Criar conta e token de escrita no Hugging Face.
-- Criar os repositórios no GitHub e no Hugging Face com o nome `goul4rt/dublagem-brasil` (decidido em 03/12/2026; o endereço já está no README, na ficha e no BibTeX). Na descrição do repositório e da ficha, usar "Dataset aberto dos créditos da dublagem brasileira", para a palavra "dataset" aparecer na busca.
+- Criar os repositórios `goul4rt/dublagem-brasil` no GitHub e `snowlew/dublagem-brasil` no Hugging Face (nome `dublagem-brasil` decidido em 03/12/2026; a conta do Hugging Face é `snowlew`, e os endereços já estão no README, na ficha e no BibTeX). Na descrição do repositório e da ficha, usar "Dataset aberto dos créditos da dublagem brasileira", para a palavra "dataset" aparecer na busca.
 - Dizer "publica": criar o repositório no GitHub, subir o dataset e marcar a tag `2026-12`.
 - Decidir se o par Pat Kiernan → Ricardo Rossatto (98 créditos, o 1º dos pares) e Eamon Brennan → Cafi Balloussier (68) merecem conferência na wiki: aparecem à frente de Tom Hanks e Eddie Murphy, o que vale um olhar humano antes da ficha ir ao ar.
