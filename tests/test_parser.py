@@ -102,3 +102,48 @@ def test_pessoa_citada_em_small_poucas_vezes_continua_ator():
 def test_dublador_com_muito_estudio_continua_ator():
     creditos = [_c(ator="Edu Fictício")] + [_c(dublador="Edu Fictício", estudio="Edu Fictício") for _ in range(5)]
     assert _atores(creditos)[0] == "Edu Fictício"
+
+
+# --- T4b: nota ---
+def _um(linha):
+    return parsear("X", "==Trabalhos==\n" + linha)[0]
+
+
+def test_small_sem_estudio_vira_nota():
+    [c] = _um("*[[A]] (2001) - Heitor <small>(ep. 79)</small>")
+    assert c["nota"] == "ep. 79" and c["estudio"] is None
+
+
+def test_small_com_estudio_nao_vira_nota():
+    [c] = _um("*[[A]] (2001) - Heitor <small>([[VTI]])</small>")
+    assert c["nota"] is None and c["estudio"] == "VTI"
+
+
+def test_varios_small_juntam_as_notas():
+    [c] = _um("*[[A]] (2001) - Heitor <small>(ep. 18)</small> <small>(ep. 19)</small>")
+    assert c["nota"] == "ep. 18; ep. 19"
+
+
+def test_sem_small_nota_vazia():
+    assert _um("*[[A]] (2001) - Heitor")[0]["nota"] is None
+
+
+def test_rotulo_de_versao_vai_para_nota_e_sai_do_personagem():
+    for rotulo in ("1ª Dublagem", "2ª dublagem", "Redublagem", "Dublagem original"):
+        [c] = _um(f"*[[A]] (2001) - {rotulo}")
+        assert c["personagem"] is None and c["nota"] == rotulo and c["generico"] == 1
+
+
+def test_rotulo_com_resto_vai_inteiro_para_nota():
+    [c] = _um("*[[A]] (2001) - Redublagem Netflix")
+    assert c["personagem"] is None and c["nota"] == "Redublagem Netflix"
+
+
+def test_rotulo_soma_com_nota_do_small():
+    [c] = _um("*[[A]] (2001) - 2ª Dublagem <small>(ep. 3)</small>")
+    assert c["nota"] == "ep. 3; 2ª Dublagem"
+
+
+def test_personagem_normal_nao_e_tocado_pelo_rotulo():
+    [c] = _um("*[[A]] (2001) - Redutor")
+    assert c["personagem"] == "Redutor" and c["nota"] is None

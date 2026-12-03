@@ -25,6 +25,8 @@ TAGS = re.compile(r"<[^>]+>")
 ATOR_INLINE = re.compile(r"^(?P<pers>.*?)\s*\(\s*\[\[(?P<ator>[^\]|#]+)(?:\|[^\]]*)?\]\]\s*\)\s*$")
 # Papel genérico: crédito sem personagem definido.
 GENERICO = re.compile(r"^(vozes? adicion|coro\b|\d+ª (re)?dublagem|redublagem|dublagem original|abertura|encerramento|músicas?\b|canç)", re.I)
+# Rótulo de versão no começo do papel: não é personagem, é nota ("2ª Dublagem", "Redublagem Netflix").
+VERSAO = re.compile(r"^(\d+ª\s*(re)?dublagem|redublagem|dublagem original)", re.I)
 # Cabeçalhos que agrupam por TIPO, não por ator. Qualquer cabeçalho que seja só
 # um link e não esteja aqui é tratado como ator original (===[[Tom Hanks]]===).
 SECOES_INICIO = ("trabalhos", "dublagem", "filmografia")
@@ -92,6 +94,9 @@ def parsear(titulo, texto):
         obra = alvo(m.group("obra")) or plano(m.group("obra"))
         estudio = alvo(" ".join(SMALL.findall(m.group("resto"))) or "") if SMALL.search(m.group("resto")) else None
         resto = SMALL.sub("", REF.sub("", m.group("resto"))).strip()
+        # texto de <small> que não vira estúdio é nota: "(ep. 79)" -> "ep. 79"
+        notas_small = [] if estudio else [n for n in (
+            re.sub(r"^\((.*)\)$", r"\1", plano(t)) for t in SMALL.findall(m.group("resto"))) if n]
         # vários personagens na mesma linha: "A ([[Ator1]]), B ([[Ator2]])" ou "A / B"
         pedacos = [p for p in re.split(r"(?:[,;]\s*(?![^(]*\))|\s+/\s+|<br\s*/?>)(?![^\[]*\]\])", resto) if p.strip()]
         for p in pedacos:
@@ -106,10 +111,14 @@ def parsear(titulo, texto):
             pers = plano(p)
             if not pers:
                 continue
+            notas, generico = list(notas_small), int(bool(GENERICO.match(pers)))
+            if VERSAO.match(pers):
+                notas.append(pers)
+                pers, generico = None, 1
             linhas.append(dict(dublador=titulo, obra=obra, ano_ini=ano_ini, ano_fim=ano_fim,
-                               personagem=pers, personagem_pagina=alvo(p), ator_original=ator, origem=origem,
-                               generico=int(bool(GENERICO.match(pers))),
-                               estudio=estudio, secao=secao, linha_original=l))
+                               personagem=pers, personagem_pagina=None if pers is None else alvo(p),
+                               ator_original=ator, origem=origem, generico=generico,
+                               nota="; ".join(notas) or None, estudio=estudio, secao=secao, linha_original=l))
     return linhas, ruins, sem_personagem
 
 

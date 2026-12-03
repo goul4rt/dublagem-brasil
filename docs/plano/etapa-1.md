@@ -151,6 +151,8 @@ Anote em **Bloqueios** e encerre quando:
 
 - 03/12/2026, T4a (ator original): 6 testes novos. Regra nova: sai de ator original só nome que aparece ≥3 vezes como estúdio ou ≥3 vezes como obra e não é dublador. Créditos com ator original: 193.308 → 193.721 (+413). Ryan Reynolds 0 → 60, Alice Braga 0 → 15; DuBrasil, Delart e Herbert Richers continuam 0. Sobram como ator dois estúdios raros (Keywords Studios, 37 créditos; Maximal Studio, 8): aceito, vira limitação da ficha.
 
+- 03/12/2026, T4b (nota): 8 testes novos. Créditos com nota: 0 → 19.607 (2ª voz 1.752, 1ª voz 1.705, Redublagem 524…). Rótulo de versão no começo do `personagem`: 957 → 0; esses créditos ficam com `personagem` vazio e `generico=1` (crédito sem personagem definido, como no glossário), e o texto inteiro vai para `nota` (19 deles traziam resto, ex. "3ª Dublagem - Jackie", que fica só na nota). Rótulo no meio do papel ("Kenshiro (2ª Dublagem)", ~266) fica como está. Reencontro contra a referência: 99,55% → 99,19% (os 957 mudaram de chave). Decisão: `<small>` com link de estúdio continua virando só estúdio, sem nota.
+
 ## Bloqueios
 
 <!-- vazio enquanto não houver -->
