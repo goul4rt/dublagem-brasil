@@ -161,9 +161,18 @@ Anote em **Bloqueios** e encerre quando:
 
 - 03/12/2026, **T4 inteira**: 71 testes passam. `make comparar` normaliza a referência pelas mesmas regras e mostra um grupo por ajuste: 4d reconcilia 39.550 créditos (grafia de "vozes adicionais"), 4b reconcilia 941 (rótulo de versão); 4a e 4e não mudam a chave e saem como totais (ator original: 188.949 na referência, 193.146 na nova; 776 duplicatas). Reencontro final **99,60%** (258.650 de 259.698); o que falta é página editada (954), renomeada (91) e removida (3).
 
+- 03/12/2026, T5 (**não marcada**, ver Bloqueios): `dubladores.py` com leitor de infobox por chaves (resolve o infobox numa linha só), tabela de situação, lugares e polo; 79 testes novos, 150 no total. 3.867 linhas = 3.867 páginas do bruto; todo `creditos.dublador` existe em `dubladores.nome` (0 fora); `polo` só sai como sigla de UF ou vazio. Situação: ativo 2.681, inativo 526, falecido 458, desconhecido 202. **`polo` preenchido: 3.555 (91,93%), abaixo dos 95% do plano.** Status fora da tabela: 167 em 21 textos (147 vazios; compostos como "Ativo em dublagem e locução", "Ativo como audiodescritor", "Presumidamente Ativa", um por vez). Lugares sem UF brasileira: 344 ocorrências em 39 textos (Miami, FL 111; Buenos Aires, AR 75; Los Angeles, CA 72; Orlando, FL 17; Buenos Aires, ARG 14; Lisboa, PT 8…). Decisões: "aposentado/a" e "presumidamente inativo/a" → inativo; "(?)" é ignorado; estado por extenso vale como UF; cidade sem UF só para nove cidades conhecidas.
+
 ## Bloqueios
 
-<!-- vazio enquanto não houver -->
+### T5: o critério de 95% de `polo` não é atingível com estes dados (03/12/2026)
+
+`polo` fica preenchido em 3.555 das 3.867 linhas (91,93%). Das 312 sem polo: 65 não informam lugar, 5 não têm infobox e o resto atua no exterior, sem UF brasileira (Miami, Buenos Aires, Los Angeles, Orlando, Lisboa). Mesmo usando o primeiro lugar *com* UF (leitura mais folgada que a do plano), o teto seria 3.584 (92,68%). Os dados não chegam a 95%, e o código não é o limite.
+
+Todos os outros critérios de T5 passam. Não marquei T5 e não segui para T6. Falta uma decisão do dono, uma de:
+1. baixar o critério para 90%, mantendo `polo` só com UF brasileira (recomendado: é o que os dados dizem e mantém `polo` sempre UF ou vazio);
+2. medir os 95% só sobre dubladores que listam algum lugar no Brasil (aí fecha em 100% por construção, o que enfraquece o critério);
+3. aceitar sigla de país/estado estrangeiro em `polo` (quebra "sempre sigla de UF ou vazio").
 
 ## Entrega
 
