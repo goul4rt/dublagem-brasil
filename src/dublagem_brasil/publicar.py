@@ -23,7 +23,7 @@ REPO_HF = "snowlew/dublagem-brasil"
 DESCRICAO = "Dataset aberto dos créditos da dublagem brasileira, extraído da Dublapédia (CC BY-SA 3.0)"
 VARIAVEL = "HUGGING_FACE"
 ARQUIVOS_HF = ("creditos.parquet", "dubladores.parquet", "dublagem-brasil.sqlite")
-ARQUIVOS_RELEASE = ARQUIVOS_HF + ("linhas-nao-lidas.csv",)
+ARQUIVOS_RELEASE = ARQUIVOS_HF + ("linhas-nao-lidas.csv", "edicao.json")
 
 
 class ErroPublicar(Exception):

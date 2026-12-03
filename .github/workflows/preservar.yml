@@ -1,0 +1,39 @@
+name: Preservar edição
+
+# Toda vez que uma release é publicada, baixa os arquivos da edição e guarda uma cópia no
+# Internet Archive (item `dublagem-brasil-<edição>`), além de pedir à Wayback Machine que salve
+# as páginas públicas. Precisa dos segredos IA_ACCESS_KEY e IA_SECRET_KEY do repositório; sem
+# eles, só a Wayback Machine roda e o upload é pulado. Também roda à mão, informando a edição.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      edicao:
+        description: "Edição a preservar (ex.: 2026-12)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  preservar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EDICAO: ${{ github.event.inputs.edicao || github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Baixar os arquivos da release
+        run: |
+          gh release download "$EDICAO" --repo "$GITHUB_REPOSITORY" --dir "dist/$EDICAO" \
+            --pattern '*.parquet' --pattern '*.sqlite' --pattern '*.csv' --pattern 'edicao.json'
+
+      - name: Enviar ao Internet Archive e salvar as páginas na Wayback Machine
+        env:
+          IA_ACCESS_KEY: ${{ secrets.IA_ACCESS_KEY }}
+          IA_SECRET_KEY: ${{ secrets.IA_SECRET_KEY }}
+        run: make preservar EDICAO="$EDICAO" ENVIA=1

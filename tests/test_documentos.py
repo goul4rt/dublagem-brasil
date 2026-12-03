@@ -88,7 +88,7 @@ def test_os_dois_readmes_se_apontam_e_o_en_traz_a_atribuicao_em_ingles():
 
 def test_arquivos_de_saude_e_citacao_existem():
     for caminho in ("CITATION.cff", "SECURITY.md", "CODE_OF_CONDUCT.md", "CHANGELOG.md", "CONTRIBUTING.md",
-                    ".github/pull_request_template.md", ".github/workflows/ci.yml", ".github/workflows/semanal.yml",
+                    ".github/pull_request_template.md", ".github/workflows/ci.yml", ".github/workflows/semanal.yml", ".github/workflows/preservar.yml",
                     ".github/ISSUE_TEMPLATE/dado-errado.yml", ".github/ISSUE_TEMPLATE/erro-do-parser.yml",
                     ".github/ISSUE_TEMPLATE/pedido-de-pessoa.yml", ".github/FUNDING.yml"):
         assert (RAIZ / caminho).exists(), caminho
@@ -115,3 +115,10 @@ def test_workflow_semanal_nunca_publica():
 def test_changelog_tem_a_primeira_edicao_entre_os_marcadores():
     texto = (RAIZ / "CHANGELOG.md").read_text()
     assert "<!-- edicoes:inicio -->" in texto and "## 2026-12" in texto and "Primeira edição" in texto
+
+
+def test_workflow_de_preservacao_usa_segredos_e_nao_publica():
+    texto = (RAIZ / ".github/workflows/preservar.yml").read_text()
+    assert "secrets.IA_ACCESS_KEY" in texto and "secrets.IA_SECRET_KEY" in texto and "ENVIA=1" in texto
+    for proibido in ("make publicar", "PUBLICA=1", "HUGGING_FACE", "contents: write"):
+        assert proibido not in texto, proibido
