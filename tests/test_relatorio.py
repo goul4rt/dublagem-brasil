@@ -91,3 +91,10 @@ def test_limitacoes_medidas(dist):
     lim = n["limitacoes"]
     assert lim["estudios_como_ator"] == 0 and lim["personagem_com_link"] == 0 and lim["polo_exterior_bh"] == 0
     assert lim["cobertura_estudio"] == {"preenchidas": 1, "total": 5}
+
+
+def test_bloco_limitacoes_cobre_cada_limitacao_da_ficha(dist):
+    md = r.bloco_limitacoes(r.calcular(dist))
+    for trecho in ("sem nenhum crédito", "`personagem_pagina`", "redublagem não modelada", "`estudio`",
+                   "`situacao` desconhecida", "`polo_exterior` igual a `BH`"):
+        assert trecho in md

@@ -195,16 +195,27 @@ def bloco_dicionario(n, campos):
     return "\n".join(md).rstrip()
 
 
+def _preenchida(n, tabela, coluna):
+    x = next(x for x in n["colunas"][tabela] if x["coluna"] == coluna)
+    return pct(x["preenchidas"], x["total"])
+
+
 def bloco_limitacoes(n):
+    """Uma linha por limitação da ficha: a conta que a sustenta."""
     lim = n["limitacoes"]
     return "\n".join(_tabela(["O que mede", "Quantos"], [
-        ("Créditos com estúdio (Keywords Studios, Maximal Studio) lido como ator original", milhar(lim["estudios_como_ator"])),
-        ("Créditos com endereço de internet dentro de `personagem`", milhar(lim["personagem_com_link"])),
+        ("Dubladores com página e sem nenhum crédito", milhar(n["dubladores"] - n["dubladores_com_credito"])),
+        ("Créditos com `personagem_pagina` preenchida", _preenchida(n, "creditos", "personagem_pagina")),
+        ("Créditos com `obra_pagina` preenchida", _preenchida(n, "creditos", "obra_pagina")),
+        ("Créditos com rótulo de versão na `nota` (redublagem não modelada)", milhar(lim["versao_na_nota"])),
         ("Créditos com rótulo de versão no meio de `personagem`", milhar(lim["versao_no_papel"])),
         ("Créditos com `estudio` preenchido", pct(lim["cobertura_estudio"]["preenchidas"], lim["cobertura_estudio"]["total"])),
+        ("Créditos com estúdio (Keywords Studios, Maximal Studio) lido como ator original", milhar(lim["estudios_como_ator"])),
+        ("Créditos com endereço de internet dentro de `personagem`", milhar(lim["personagem_com_link"])),
         ("Créditos sem ano", milhar(lim["sem_ano"])),
-        ("Dubladores com `polo_exterior` igual a `BH`", milhar(lim["polo_exterior_bh"])),
+        ("Dubladores com `situacao` desconhecida", milhar(n["situacoes"].get("desconhecido", 0))),
         ("Páginas com `status` fora da tabela de situação", milhar(lim["status_fora_da_tabela"])),
+        ("Dubladores com `polo_exterior` igual a `BH`", milhar(lim["polo_exterior_bh"])),
         ("Linhas de trabalho não lidas", milhar(n["linhas_nao_lidas"])),
         ("Créditos repetidos removidos", milhar(n["duplicatas_removidas"]))], ["---", "---:"]))
 
