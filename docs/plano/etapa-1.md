@@ -43,7 +43,7 @@ Pronto quando:
 - `make ajuda` lista os alvos.
 - `git status --short` sai vazio depois do commit, com `.cache/` e `dist/` ignorados.
 
-### [ ] T2. Baixar da wiki de origem
+### [x] T2. Baixar da wiki de origem
 
 `make baixar` lista a `Categoria:Dubladores` e grava `.cache/bruto/dubladores.jsonl`, uma página por linha (`titulo`, `pageid`, `revid`, `timestamp`, `texto`), mais `.cache/bruto/meta.json` (data da extração, total de páginas, requisições feitas).
 
@@ -144,6 +144,8 @@ Anote em **Bloqueios** e encerre quando:
 <!-- uma linha por tarefa concluída: data, tarefa, números -->
 
 - 03/12/2026, T1: 8 testes (um por assert de `demo()`) passam; `make ajuda` lista 8 alvos. Decisão: a regra de exclusão de `normalizar()` virou `excluir_nao_atores()` em `parser.py`, sobre a lista em memória; `verificar` = `testar` + `validar`; alvo extra `comparar` para T3.
+
+- 03/12/2026, T2: 11 testes novos do cliente (HTTP falso: paginação, repetição, Retry-After, 403, cache); 3.867 membros na categoria = 3.867 linhas no `.jsonl`; 86 requisições na primeira execução, 0 na segunda. Decisão: lotes por `pageids` (mesma ordem da categoria), `meta.json` guarda `requisicoes` da extração e `requisicoes_ultima_execucao`.
 
 ## Bloqueios
 
