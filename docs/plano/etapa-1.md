@@ -54,7 +54,7 @@ Pronto quando:
 - O número de linhas do `.jsonl` é igual ao de membros da categoria.
 - `meta.json` registra no máximo 120 requisições, e uma segunda execução registra 0.
 
-### [ ] T3. Linha de base contra o espelho
+### [x] T3. Linha de base contra o espelho
 
 Rode o parser ainda inalterado sobre o bruto novo e compare com a base de referência pela chave (`dublador`, `obra`, `personagem`, `ano_ini`). `make comparar` escreve `docs/qualidade/comparacao-espelho.md`: totais dos dois lados, percentual de créditos da referência reencontrados e a diferença agrupada por causa (página nova, removida, renomeada, editada).
 
@@ -146,6 +146,8 @@ Anote em **Bloqueios** e encerre quando:
 - 03/12/2026, T1: 8 testes (um por assert de `demo()`) passam; `make ajuda` lista 8 alvos. Decisão: a regra de exclusão de `normalizar()` virou `excluir_nao_atores()` em `parser.py`, sobre a lista em memória; `verificar` = `testar` + `validar`; alvo extra `comparar` para T3.
 
 - 03/12/2026, T2: 11 testes novos do cliente (HTTP falso: paginação, repetição, Retry-After, 403, cache); 3.867 membros na categoria = 3.867 linhas no `.jsonl`; 86 requisições na primeira execução, 0 na segunda. Decisão: lotes por `pageids` (mesma ordem da categoria), `meta.json` guarda `requisicoes` da extração e `requisicoes_ultima_execucao`.
+
+- 03/12/2026, T3: parser inalterado dá 265.909 créditos (2.781 linhas não lidas, 3.867 páginas) contra 259.698 da referência; **258.527 reencontrados (99,55%)**. Diferença: 1.168 ausentes (1.077 página editada, 91 renomeada, 3 removida) e 7.377 a mais (5.491 editada, 1.658 nova, 228 renomeada). Obs.: o relatório mostra link de IMDb dentro de `personagem` (`İpek ([https://www.imdb.com/...])`), defeito de leitura fora do roteiro de T4; anotado para T4b/T7 se aparecer nos números. Decisão: renomeada = sobreposição ≥50% de (obra, personagem, ano) entre página só-da-referência e página só-nova; `make comparar` lê a referência em modo somente leitura.
 
 ## Bloqueios
 
