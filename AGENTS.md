@@ -1,0 +1,22 @@
+# Dublagem Brasil
+
+Pipeline que gera o dataset aberto dos créditos da dublagem brasileira, extraído da wiki de origem (dublagem.fandom.com) pela API pública.
+
+- **Vocabulário**: `GLOSSARY.md`. Código, colunas, testes e textos usam esses termos.
+- **Decisões fechadas**: `docs/adr/`.
+- **Trabalho em andamento**: `docs/plano/etapa-1.md`. Leia antes de qualquer tarefa; ele também é o registro de progresso.
+- **Comandos**: `make ajuda`.
+
+## Limites
+
+- **Rede**: só leitura de `https://dublagem.fandom.com/api.php` e instalação de pacotes. O extrator se identifica sempre como `dublagem-brasil/<versão>` e consulta o cache antes da rede.
+- **Tudo fica nesta máquina**: commits locais, sem remoto. Publicar no GitHub ou no Hugging Face é ato do dono, pedido a cada vez.
+- **Dado bruto mora em `.cache/`**, fora do git. Testes usam trechos de wikitext inventados, com nomes fictícios.
+- **Pessoas**: de um dublador entram nome, nome completo, polo e situação (`docs/adr/0002`).
+- **Só créditos em texto**: áudio, imagem e voz estão fora do projeto.
+- **`~/orca/projects/dubladopedia` é só leitura**: fonte do parser e da base de referência.
+- **Números** em README, ficha e relatório saem de comando, nunca digitados.
+
+## Idioma
+
+Português em nomes de módulo, colunas (sem acento), testes, mensagens de commit e textos.

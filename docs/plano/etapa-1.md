@@ -1,0 +1,154 @@
+# Etapa 1: primeira edição do dataset
+
+**Objetivo**: gerar nesta máquina a edição `2026-12`, pronta para o dono publicar: duas tabelas (`creditos`, `dubladores`) em Parquet e SQLite, dicionário de dados, relatório de qualidade, README e ficha.
+
+A etapa termina em T9. Publicar não faz parte dela.
+
+## Como trabalhar
+
+1. Pegue a primeira tarefa sem marca em **Tarefas**.
+2. Escreva primeiro o teste que falha, depois o código.
+3. Confira cada item de **Pronto quando** rodando o comando; critério não conferido não conta.
+4. Faça um commit local da tarefa.
+5. Marque a tarefa e escreva uma linha em **Registro** com os números obtidos.
+6. Siga para a próxima sem esperar confirmação.
+
+Decisão pequena de implementação: escolha o caminho mais simples e anote no Registro. Caso de **Parada**: anote em **Bloqueios** e encerre.
+
+## Material de partida (só leitura)
+
+| O quê | Onde |
+|---|---|
+| Parser atual, com testes embutidos em `demo()` | `~/orca/projects/dubladopedia/scripts/elenco-extrair.py` |
+| Leitura do infobox (`campo`, `limpo`, polo, status) | `~/orca/projects/dubladopedia/scripts/dados-dublador.py` |
+| Base de referência, extraída do espelho (tabela `elenco`) | `~/orca/projects/dubladopedia/.cache/elenco/elenco.sqlite` |
+| Forma do repositório, do README e da ficha | `docs/plano/padrao.md` |
+
+Números da base de referência, para sanidade: 3.726 páginas de dublador, 224.066 linhas de trabalho, 259.698 créditos, 2.792 linhas não lidas.
+
+## Tabelas da edição
+
+`creditos`: `dublador`, `obra`, `obra_pagina`, `ano_ini`, `ano_fim`, `personagem`, `personagem_pagina`, `ator_original`, `generico`, `nota`, `estudio`, `secao`, `linha_original`.
+
+`dubladores`: `nome`, `nome_completo`, `polo`, `polos`, `situacao`, `pagina_url`, `revisao_id`.
+
+## Tarefas
+
+### [x] T1. Esqueleto
+
+`git init`, projeto `uv` com o pacote `dublagem_brasil` em `src/`, Makefile com os alvos de `padrao.md`, `LICENSE` MIT em nome de `goul4rt`. Traga o parser para `src/dublagem_brasil/parser.py` com o comportamento intacto e transforme os asserts de `demo()` em testes `pytest`.
+
+Pronto quando:
+- `make testar` passa, com um teste para cada assert de `demo()`.
+- `make ajuda` lista os alvos.
+- `git status --short` sai vazio depois do commit, com `.cache/` e `dist/` ignorados.
+
+### [ ] T2. Baixar da wiki de origem
+
+`make baixar` lista a `Categoria:Dubladores` e grava `.cache/bruto/dubladores.jsonl`, uma página por linha (`titulo`, `pageid`, `revid`, `timestamp`, `texto`), mais `.cache/bruto/meta.json` (data da extração, total de páginas, requisições feitas).
+
+Etiqueta da API: lotes de 50 títulos, uma requisição por segundo, `maxlag=5`; em 429, 503 ou erro de `maxlag`, espera o `Retry-After` e repete até 3 vezes. Grava em arquivo temporário e renomeia no fim. Com o cache presente, não toca a rede; rebaixar exige `FORCAR=1`.
+
+Pronto quando:
+- Os testes do cliente passam com HTTP falso, cobrindo paginação, repetição e uso do cache.
+- O número de linhas do `.jsonl` é igual ao de membros da categoria.
+- `meta.json` registra no máximo 120 requisições, e uma segunda execução registra 0.
+
+### [ ] T3. Linha de base contra o espelho
+
+Rode o parser ainda inalterado sobre o bruto novo e compare com a base de referência pela chave (`dublador`, `obra`, `personagem`, `ano_ini`). `make comparar` escreve `docs/qualidade/comparacao-espelho.md`: totais dos dois lados, percentual de créditos da referência reencontrados e a diferença agrupada por causa (página nova, removida, renomeada, editada).
+
+Pronto quando:
+- Pelo menos 99% dos créditos da referência são reencontrados, **ou** todo grupo de diferença acima de 0,1% do total tem causa nomeada e três exemplos.
+- O relatório é gerado inteiro pelo comando.
+
+### [ ] T4. Ajustes do parser
+
+Um ajuste por commit, cada um com teste antes do código e a contagem de antes e depois no Registro.
+
+- **a. Ator original**: descartar só o que é comprovadamente estúdio ou obra, nunca pessoa (hoje a regra em `normalizar()` apaga quem também é dublador ou cujo nome coincide com uma obra). Pronto quando Ryan Reynolds e Alice Braga têm créditos como ator original, e DuBrasil, Delart e Herbert Richers têm zero.
+- **b. Nota**: o texto de `<small>` que não vira estúdio vai para `nota`. Rótulo de versão ("1ª Dublagem", "Redublagem", "Dublagem original") também vai para `nota` e deixa de ocupar `personagem`. Pronto quando nenhum `personagem` casa com rótulo de versão e o Registro diz quantos créditos ganharam nota.
+- **c. Página da obra**: `obra_pagina` recebe o alvo do link quando a obra é linkada; vazio quando é texto.
+- **d. Papel genérico**: as grafias de "vozes adicionais" viram o rótulo único `Vozes adicionais`, com `generico` marcado. Pronto quando `SELECT DISTINCT personagem` dos genéricos traz uma grafia só para esse caso.
+- **e. Duplicatas**: remover um crédito só quando `dublador`, `obra`, `personagem`, `ator_original`, `ano_ini` e `ano_fim` coincidem. Pronto quando a contagem removida está no Registro e um teste cobre o caso "Carrie (Yukiji), Carrie (Megumi Han)", que deve permanecer como dois créditos.
+
+Pronto quando (tarefa inteira): `make testar` passa e `make comparar` continua explicando a diferença, agora com um grupo por ajuste.
+
+### [ ] T5. Tabela de dubladores
+
+Uma linha por página da categoria, lida do infobox (campos `nome_completo`, `lugar_onde_exerce_dublagem`, `status`).
+
+- `polo`: sigla da UF do primeiro lugar listado; `polos`: todos os lugares na ordem da wiki, separados por `; `.
+- `situacao`: `ativo`, `inativo`, `falecido` ou `desconhecido`. A tabela de conversão fica no código com um teste por valor; texto não reconhecido vira `desconhecido`.
+- `pagina_url` e `revisao_id` vêm do bruto.
+
+Pronto quando:
+- Um teste falha se a tabela tiver qualquer coluna fora da lista de **Tabelas da edição**.
+- Há uma linha por página do bruto, e todo `creditos.dublador` existe em `dubladores.nome`.
+- `polo` está preenchido em pelo menos 95% das linhas e é sempre sigla de UF ou vazio.
+- O Registro lista os textos de `status` e de lugar que não foram reconhecidos, com contagem.
+
+### [ ] T6. Construir e validar a edição
+
+`make construir EDICAO=2026-12` grava em `dist/2026-12/`: `creditos.parquet`, `dubladores.parquet`, `dublagem-brasil.sqlite` (as duas tabelas, com índices em `dublador`, `obra` e `ator_original`) e `linhas-nao-lidas.csv`. O dicionário de dados em `schema/datapackage.yaml` é a fonte única de nome, tipo, obrigatoriedade e descrição de cada coluna. `make validar` confere os arquivos contra ele e contra as invariantes.
+
+Pronto quando `make validar` passa conferindo:
+- colunas e tipos iguais ao dicionário, nos três arquivos;
+- zero duplicatas pela regra de T4e;
+- `situacao` dentro dos quatro valores; `ano_ini <= ano_fim` quando os dois existem;
+- Parquet e SQLite com a mesma contagem por tabela;
+- duas construções seguidas com o mesmo `shasum` nos Parquet.
+
+### [ ] T7. Relatório de qualidade
+
+`make relatorio EDICAO=2026-12` gera `docs/qualidade/2026-12.md` a partir de `dist/`: totais por tabela, percentual preenchido de cada coluna, papéis genéricos, duplicatas removidas, linhas não lidas (total e 20 exemplos), valores não reconhecidos de T5 e os 10 pares ator original → dublador mais frequentes.
+
+Pronto quando:
+- O arquivo sai inteiro do comando.
+- O par Samuel L. Jackson → Márcio Simões aparece entre os 10; se não aparecer, é defeito no parser a investigar antes de seguir.
+
+### [ ] T8. README, ficha e atribuição
+
+Escreva `README.md`, `hf/README.md` e `ATTRIBUTION.md` seguindo `docs/plano/padrao.md`. O bloco de números e as tabelas do dicionário são gerados por `make relatorio`; o texto fora desses blocos descreve sem citar contagens.
+
+Pronto quando:
+- Cada seção listada em `padrao.md` existe, na ordem, nos dois arquivos.
+- Os três exemplos de uso do README rodam contra `dist/2026-12/` e a saída colada é a real.
+- O YAML da ficha carrega com `yaml.safe_load` e traz os campos de `padrao.md`.
+- Todas as limitações da seção 7 da ficha em `padrao.md` estão escritas, e a contagem que sustenta cada uma está no bloco gerado.
+
+### [ ] T9. Fecho
+
+Pronto quando:
+- Um clone limpo (`git clone . <pasta temporária>`) passa em `make testar`.
+- Com o cache presente, `make construir validar relatorio EDICAO=2026-12` roda do zero sem erro.
+- `git ls-files` não traz nada de `.cache/` nem de `dist/`, e `git grep -nE "[0-9]{1,3}(\.[0-9]{1,3}){3}|@gmail"` sai vazio.
+- A seção **Entrega** abaixo está preenchida: números finais da edição, o que mudou em relação à base de referência e o que ficou para o dono.
+
+## Parada
+
+Anote em **Bloqueios** e encerre quando:
+- a API recusar (403 ou bloqueio) depois das 3 repetições;
+- a etapa passar de 300 requisições no total;
+- T3 reencontrar menos de 95% dos créditos da referência;
+- uma tarefa só fechar com coluna fora de **Tabelas da edição**, ou com ato fora dos limites de `AGENTS.md`.
+
+## Com o dono
+
+- Avisar o admin da wiki de origem.
+- Criar conta e token de escrita no Hugging Face.
+- Dizer "publica": criar o repositório no GitHub, subir o dataset, marcar a tag `2026-12`.
+
+## Registro
+
+<!-- uma linha por tarefa concluída: data, tarefa, números -->
+
+- 03/12/2026, T1: 8 testes (um por assert de `demo()`) passam; `make ajuda` lista 8 alvos. Decisão: a regra de exclusão de `normalizar()` virou `excluir_nao_atores()` em `parser.py`, sobre a lista em memória; `verificar` = `testar` + `validar`; alvo extra `comparar` para T3.
+
+## Bloqueios
+
+<!-- vazio enquanto não houver -->
+
+## Entrega
+
+<!-- preenchido em T9 -->

@@ -1,0 +1,131 @@
+"""Lê a lista de trabalhos de uma página de dublador e devolve créditos.
+
+Vem de `dubladopedia/scripts/elenco-extrair.py`, com o comportamento intacto:
+`parsear` transforma o wikitext de uma página em créditos, e `excluir_nao_atores`
+aplica a regra de exclusão que lá ficava em `normalizar()`.
+"""
+import re
+
+LINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]")
+# *[[Obra]] (1999-2004) - Personagem ...   (traço, en-dash ou travessão)
+LINHA = re.compile(r"^\*+\s*(?P<obra>.+?)\s*\((?P<ano>[^()]*\d{4}[^()]*)\)\s*[-–—:]\s*(?P<resto>.+)$")
+LINHA_SEM_ANO = re.compile(r"^\*+\s*(?P<obra>\[\[[^\]]+\]\])\s*[-–—:]\s*(?P<resto>.+)$")
+# só obra e ano, sem personagem: ponta, narração, "vozes adicionais" implícito.
+# Não é erro de leitura: conta à parte e não gera crédito.
+SO_OBRA = re.compile(r"^\*+\s*[^-–—]+?\(\s*[^()]*\d{4}[^()]*\)\s*(<small>.*</small>)?\s*$", re.I)
+# ator original em texto puro, sem link: "Franklin Richards (Jaden Michael)".
+# Exige 2+ palavras capitalizadas e nenhum dígito, pra não pegar "(ep. 36)", "(jovem)".
+ATOR_TEXTO = re.compile(r"^(?P<pers>.*?)\s*\((?P<ator>[A-ZÀ-Ý][\w.'-]+(?:\s+(?:d[aeo]s?|van|von|de la|[A-ZÀ-Ý][\w.'-]*))+)\)\s*$")
+CABECALHO = re.compile(r"^(={2,6})\s*(.+?)\s*\1\s*$")
+ANOS = re.compile(r"\d{4}")
+SMALL = re.compile(r"<small>.*?</small>", re.S | re.I)
+REF = re.compile(r"<ref[^>]*/>|<ref[^>]*>.*?</ref>", re.S | re.I)
+TAGS = re.compile(r"<[^>]+>")
+# "(... [[Ator]])" no fim de um personagem, fora de <small>: ator original inline
+ATOR_INLINE = re.compile(r"^(?P<pers>.*?)\s*\(\s*\[\[(?P<ator>[^\]|#]+)(?:\|[^\]]*)?\]\]\s*\)\s*$")
+# Papel genérico: crédito sem personagem definido.
+GENERICO = re.compile(r"^(vozes? adicion|coro\b|\d+ª (re)?dublagem|redublagem|dublagem original|abertura|encerramento|músicas?\b|canç)", re.I)
+# Cabeçalhos que agrupam por TIPO, não por ator. Qualquer cabeçalho que seja só
+# um link e não esteja aqui é tratado como ator original (===[[Tom Hanks]]===).
+SECOES_INICIO = ("trabalhos", "dublagem", "filmografia")
+
+
+def plano(s):
+    """Wikitext -> texto: links viram o rótulo, tags e negrito somem."""
+    s = REF.sub("", s)
+    s = LINK.sub(lambda m: (m.group(2) or m.group(1)).strip(), s)
+    s = TAGS.sub("", s).replace("'''", "").replace("''", "")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def alvo(s):
+    """Primeiro [[link]] do trecho, ou None."""
+    m = LINK.search(s)
+    return m.group(1).strip().replace("_", " ") if m else None
+
+
+def cabecalho_ator(txt):
+    """'''[[Tom Hanks]]''' -> 'Tom Hanks'; cabeçalho que não é só um link -> None."""
+    t = txt.replace("'''", "").strip()
+    m = re.fullmatch(r"\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]", t)
+    return m.group(1).strip().replace("_", " ") if m else None
+
+
+def parsear(titulo, texto):
+    """Página de dublador -> (créditos, linhas não lidas, linhas só com obra)."""
+    linhas, ruins = [], []
+    sem_personagem = 0
+    em_trabalhos = False
+    nivel_ator, ator_secao, secao = None, None, None
+    for bruta in texto.split("\n"):
+        l = bruta.strip()
+        c = CABECALHO.match(l)
+        if c:
+            nivel, rotulo = len(c.group(1)), c.group(2)
+            if nivel == 2:
+                em_trabalhos = any(rotulo.lower().replace("'", "").strip().startswith(p)
+                                   or p in rotulo.lower() for p in SECOES_INICIO)
+                nivel_ator, ator_secao, secao = None, None, None
+                continue
+            if nivel_ator is not None and nivel <= nivel_ator:
+                nivel_ator, ator_secao = None, None
+            ator = cabecalho_ator(rotulo)
+            if ator and em_trabalhos:
+                nivel_ator, ator_secao = nivel, ator
+            else:
+                secao = plano(rotulo)
+            continue
+        if not em_trabalhos or not l.startswith("*"):
+            continue
+        m = LINHA.match(l) or LINHA_SEM_ANO.match(l)
+        if not m:
+            if SO_OBRA.match(l):
+                sem_personagem += 1
+            else:
+                ruins.append((titulo, l))
+            continue
+        anos = ANOS.findall(m.group("ano")) if "ano" in m.groupdict() and m.group("ano") else []
+        ano_ini = int(anos[0]) if anos else None
+        ano_fim = int(anos[-1]) if anos else None
+        if anos and re.search(r"presente|atual", m.group("ano"), re.I):
+            ano_fim = None
+        obra = alvo(m.group("obra")) or plano(m.group("obra"))
+        estudio = alvo(" ".join(SMALL.findall(m.group("resto"))) or "") if SMALL.search(m.group("resto")) else None
+        resto = SMALL.sub("", REF.sub("", m.group("resto"))).strip()
+        # vários personagens na mesma linha: "A ([[Ator1]]), B ([[Ator2]])" ou "A / B"
+        pedacos = [p for p in re.split(r"(?:[,;]\s*(?![^(]*\))|\s+/\s+|<br\s*/?>)(?![^\[]*\]\])", resto) if p.strip()]
+        for p in pedacos:
+            p = p.strip()
+            ator, origem = ator_secao, "secao" if ator_secao else None
+            mi = ATOR_INLINE.match(p)
+            mt = None if mi else ATOR_TEXTO.match(plano(p))
+            if mi and mi.group("pers").strip():
+                p, ator, origem = mi.group("pers"), mi.group("ator").strip().replace("_", " "), "linha"
+            elif mt and mt.group("pers").strip():
+                p, ator, origem = mt.group("pers"), mt.group("ator").strip(), "linha"
+            pers = plano(p)
+            if not pers:
+                continue
+            linhas.append(dict(dublador=titulo, obra=obra, ano_ini=ano_ini, ano_fim=ano_fim,
+                               personagem=pers, personagem_pagina=alvo(p), ator_original=ator, origem=origem,
+                               generico=int(bool(GENERICO.match(pers))),
+                               estudio=estudio, secao=secao, linha_original=l))
+    return linhas, ruins, sem_personagem
+
+
+def excluir_nao_atores(creditos):
+    """Apaga o ator original de quem também aparece como estúdio, obra ou dublador.
+
+    Regra herdada de `normalizar()`: "Personagem ([[Delart]])" e "===[[Naruto]]==="
+    parecem ator e não são. Altera os créditos no lugar e os devolve.
+    """
+    nao_ator = set()
+    for c in creditos:
+        if c["estudio"] is not None:
+            nao_ator.add(c["estudio"])
+        nao_ator.add(c["obra"])
+        nao_ator.add(c["dublador"])
+    for c in creditos:
+        if c["ator_original"] in nao_ator:
+            c["ator_original"], c["origem"] = None, None
+    return creditos

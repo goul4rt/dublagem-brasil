@@ -1,0 +1,9 @@
+.cache/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.playwright-mcp/
+.claude/settings.local.json
