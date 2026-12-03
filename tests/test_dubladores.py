@@ -63,9 +63,20 @@ def test_polo_e_a_uf_do_primeiro_lugar():
     assert d.polo(["Porto Alegre, RS", "São Paulo, SP"]) == "RS"
 
 
-@pytest.mark.parametrize("lugares", [[], ["Miami, FL"], ["Buenos Aires, AR"], ["Lugar Fictício"]])
-def test_polo_vazio_quando_o_primeiro_lugar_nao_tem_uf_brasileira(lugares):
+@pytest.mark.parametrize("lugares", [[], ["Lugar Fictício"], ["Canadá"], ["Los angelinos"]])
+def test_polo_vazio_quando_o_primeiro_lugar_nao_tem_sigla(lugares):
     assert d.polo(lugares) is None
+
+
+@pytest.mark.parametrize("lugar,sigla", [("Miami, FL", "FL"), ("Buenos Aires, AR", "AR"), ("Tóquio, JP", "JP"),
+                                         ("Buenos Aires, ARG", "AR"), ("Miami, Flórida", "FL"),
+                                         ("Lisboa, Portugal", "PT"), ("Los Angeles", "CA"), ("Lisboa", "PT")])
+def test_polo_do_exterior_e_a_sigla_de_duas_letras(lugar, sigla):
+    assert d.polo([lugar]) == sigla
+
+
+def test_uf_brasileira_tem_prioridade_sobre_a_sigla_do_exterior():
+    assert d.polo(["Belém, PA"]) == "PA" and d.polo(["Curitiba, PR"]) == "PR"
 
 
 def test_polo_aceita_virgula_sem_espaco_e_minuscula():
@@ -125,10 +136,6 @@ def test_notas_soltas_nao_viram_lugar(bruto, esperado):
 
 def test_estado_por_extenso_vale_como_uf():
     assert d.polo(["Campinas, São Paulo"]) == "SP" and d.polo(["Belo Horizonte, Minas Gerais"]) == "MG"
-
-
-def test_pais_ou_estado_estrangeiro_nao_vira_polo():
-    assert d.polo(["Buenos Aires, ARG"]) is None and d.polo(["Miami, Flórida"]) is None
 
 
 @pytest.mark.parametrize("texto,esperado", [

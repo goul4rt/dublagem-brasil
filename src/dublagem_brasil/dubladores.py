@@ -129,9 +129,24 @@ def uf(lugar):
     return ESTADO_UF.get(ultimo.lower()) or CIDADE_UF.get(lugar.strip().lower())
 
 
+# Nomes por extenso do exterior que aparecem no lugar, e cidades escritas sem sigla.
+SIGLA_ESTRANGEIRA = {"arg": "AR", "argentina": "AR", "portugal": "PT", "flórida": "FL", "califórnia": "CA"}
+CIDADE_ESTRANGEIRA = {"los angeles": "CA", "miami": "FL", "orlando": "FL", "buenos aires": "AR", "lisboa": "PT"}
+
+
+def sigla(lugar):
+    """Sigla de duas letras do lugar: UF brasileira ou, no exterior, estado/país ("FL", "AR")."""
+    if (brasil := uf(lugar)):
+        return brasil
+    ultimo = lugar.rpartition(",")[2].strip()
+    if len(ultimo) == 2 and ultimo.isalpha():
+        return ultimo.upper()
+    return SIGLA_ESTRANGEIRA.get(ultimo.lower()) or CIDADE_ESTRANGEIRA.get(lugar.strip().lower())
+
+
 def polo(lista):
-    """Sigla da UF do primeiro lugar; vazio se o primeiro lugar não tem UF brasileira."""
-    return uf(lista[0]) if lista else None
+    """Sigla do primeiro lugar listado; vazio se não há lugar ou ele não tem sigla reconhecível."""
+    return sigla(lista[0]) if lista else None
 
 
 def url(titulo):
