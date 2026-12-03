@@ -1,7 +1,7 @@
 EDICAO ?= 2026-12
 PY = uv run python -m
 
-.PHONY: ajuda baixar comparar construir validar relatorio testar verificar
+.PHONY: ajuda baixar comparar construir validar relatorio testar verificar publicar
 
 ajuda: ## Lista os alvos
 	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -25,3 +25,6 @@ testar: ## Roda os testes
 	uv run pytest -q
 
 verificar: testar validar ## Testes e validação da edição
+
+publicar: ## Ensaio da publicação no GitHub e no Hugging Face (PUBLICA=1 envia de verdade; só a pedido do dono)
+	uv run --group publicar python -m dublagem_brasil.publicar $(EDICAO) $(if $(PUBLICA),--publica,)

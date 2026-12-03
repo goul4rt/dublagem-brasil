@@ -11,6 +11,9 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8"]
+publicar = [
+    "huggingface-hub>=2.5.0",
+]
 
 [build-system]
 requires = ["hatchling"]

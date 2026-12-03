@@ -162,6 +162,7 @@ make construir EDICAO=2026-12  # gera dist/2026-12/
 make validar EDICAO=2026-12    # confere os arquivos contra schema/datapackage.yaml e as invariantes
 make relatorio EDICAO=2026-12  # relatório de qualidade e os blocos gerados deste README e da ficha
 make testar                    # testes (wikitext inventado, nada de rede)
+make publicar EDICAO=2026-12    # ensaio da publicação no GitHub e no Hugging Face (PUBLICA=1 envia; precisa de HUGGING_FACE no .env)
 ```
 
 `make ajuda` lista todos os alvos. O projeto usa [uv](https://docs.astral.sh/uv/) e Python 3.12 ou mais novo. As decisões fechadas estão em `docs/adr/` e o vocabulário em `GLOSSARY.md`.

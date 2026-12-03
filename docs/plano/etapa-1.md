@@ -175,6 +175,8 @@ Anote em **Bloqueios** e encerre quando:
 
 - 03/12/2026, T9 (fecho): clone limpo (`git clone` em pasta temporária) passa em `make testar` (215 testes); com o cache presente, `rm -rf dist` seguido de `make construir validar relatorio EDICAO=2026-12` roda sem erro e deixa a árvore igual; `git ls-files` (37 arquivos) não traz nada de `.cache/` nem de `dist/`; `git grep` de IP e e-mail pessoal sai vazio. Ajuste: o critério escrevia o padrão `@gmail` por inteiro e por isso o grep achava o próprio plano; passou a `@gmai[l]`, que não casa com o próprio texto. Seção Entrega preenchida com os números finais, o que mudou em relação à referência e o que fica com o dono.
 
+- 03/12/2026, preparação da publicação (pós-T9, a pedido do dono; **nada foi enviado**): `.env` criado vazio (`HUGGING_FACE=`) e ignorado pelo git, com `.env.example` versionado; token ainda não preenchido. `publicar.py` e `make publicar`: ensaio por padrão, `PUBLICA=1` envia. Antes de enviar confere token presente, árvore do git limpa, edição validada e token da conta dona do repositório; ordem: GitHub (repo público, push, tag `2026-12`, release com os quatro arquivos) e depois Hugging Face (dataset público, um commit com ficha e três arquivos, mesma tag). 9 testes novos com clientes falsos (224 no total); o ensaio real lista o roteiro sem tocar a rede. Decisão: `huggingface_hub` entra só no grupo `publicar` do `pyproject.toml`.
+
 ## Bloqueios
 
 ### T5: o critério de 95% de `polo` não era atingível só com UF brasileira (03/12/2026) — RESOLVIDO
