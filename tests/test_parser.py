@@ -147,3 +147,19 @@ def test_rotulo_soma_com_nota_do_small():
 def test_personagem_normal_nao_e_tocado_pelo_rotulo():
     [c] = _um("*[[A]] (2001) - Redutor")
     assert c["personagem"] == "Redutor" and c["nota"] is None
+
+
+# --- T4c: página da obra ---
+def test_obra_linkada_traz_a_pagina_do_alvo():
+    [c] = _um("*[[Bob Esponja Calça Quadrada|Bob Esponja]] (1999) - Bob")
+    assert c["obra_pagina"] == "Bob Esponja Calça Quadrada" and c["obra"] == "Bob Esponja Calça Quadrada"
+
+
+def test_obra_em_texto_deixa_pagina_vazia():
+    [c] = _um("*Aeroporto 77 (1977) - Philip")
+    assert c["obra_pagina"] is None and c["obra"] == "Aeroporto 77"
+
+
+def test_obra_com_ancora_e_underline_normaliza_o_alvo():
+    [c] = _um("*[[Toy_Story_2#Elenco]] (1999) - Woody")
+    assert c["obra_pagina"] == "Toy Story 2"

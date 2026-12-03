@@ -91,7 +91,8 @@ def parsear(titulo, texto):
         ano_fim = int(anos[-1]) if anos else None
         if anos and re.search(r"presente|atual", m.group("ano"), re.I):
             ano_fim = None
-        obra = alvo(m.group("obra")) or plano(m.group("obra"))
+        obra_pagina = alvo(m.group("obra"))
+        obra = obra_pagina or plano(m.group("obra"))
         estudio = alvo(" ".join(SMALL.findall(m.group("resto"))) or "") if SMALL.search(m.group("resto")) else None
         resto = SMALL.sub("", REF.sub("", m.group("resto"))).strip()
         # texto de <small> que não vira estúdio é nota: "(ep. 79)" -> "ep. 79"
@@ -115,7 +116,7 @@ def parsear(titulo, texto):
             if VERSAO.match(pers):
                 notas.append(pers)
                 pers, generico = None, 1
-            linhas.append(dict(dublador=titulo, obra=obra, ano_ini=ano_ini, ano_fim=ano_fim,
+            linhas.append(dict(dublador=titulo, obra=obra, obra_pagina=obra_pagina, ano_ini=ano_ini, ano_fim=ano_fim,
                                personagem=pers, personagem_pagina=None if pers is None else alvo(p),
                                ator_original=ator, origem=origem, generico=generico,
                                nota="; ".join(notas) or None, estudio=estudio, secao=secao, linha_original=l))

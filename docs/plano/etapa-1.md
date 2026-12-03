@@ -153,6 +153,8 @@ Anote em **Bloqueios** e encerre quando:
 
 - 03/12/2026, T4b (nota): 8 testes novos. Créditos com nota: 0 → 19.607 (2ª voz 1.752, 1ª voz 1.705, Redublagem 524…). Rótulo de versão no começo do `personagem`: 957 → 0; esses créditos ficam com `personagem` vazio e `generico=1` (crédito sem personagem definido, como no glossário), e o texto inteiro vai para `nota` (19 deles traziam resto, ex. "3ª Dublagem - Jackie", que fica só na nota). Rótulo no meio do papel ("Kenshiro (2ª Dublagem)", ~266) fica como está. Reencontro contra a referência: 99,55% → 99,19% (os 957 mudaram de chave). Decisão: `<small>` com link de estúdio continua virando só estúdio, sem nota.
 
+- 03/12/2026, T4c (página da obra): 3 testes novos (linkada, texto, âncora e underline). Créditos com `obra_pagina`: 0 → 264.312 de 265.909 (99,4%), 37.251 páginas de obra distintas; os 1.597 restantes têm obra em texto. Obra e obra_pagina coincidem quando linkada.
+
 ## Bloqueios
 
 <!-- vazio enquanto não houver -->
