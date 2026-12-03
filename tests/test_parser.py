@@ -238,3 +238,20 @@ def test_mantem_o_primeiro_e_a_ordem():
     unicos, _ = remover_duplicatas([a, {**a, "nota": "segundo"}, {**a, "personagem": "Q"}])
     assert unicos[0]["nota"] == "primeiro"
     assert [u["personagem"] for u in unicos] == ["P", "Q"]
+
+
+# --- T6: intervalo de anos escrito de trás para frente na origem ---
+def test_anos_invertidos_na_origem_sao_reordenados():
+    [c] = _um("*[[A]] (2021-2014) - Heitor")
+    assert (c["ano_ini"], c["ano_fim"]) == (2014, 2021)
+
+
+def test_anos_em_ordem_e_ano_unico_nao_mudam():
+    [a] = _um("*[[A]] (2014-2021) - Heitor")
+    [b] = _um("*[[A]] (2014) - Heitor")
+    assert (a["ano_ini"], a["ano_fim"]) == (2014, 2021) and (b["ano_ini"], b["ano_fim"]) == (2014, 2014)
+
+
+def test_presente_continua_sem_ano_fim():
+    [c] = _um("*[[A]] (2014-Presente) - Heitor")
+    assert (c["ano_ini"], c["ano_fim"]) == (2014, None)

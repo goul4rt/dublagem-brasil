@@ -1,0 +1,94 @@
+# Dicionário de dados: fonte única de nome, tipo, obrigatoriedade e descrição de cada coluna.
+# `make validar` confere os arquivos de dist/ contra este arquivo; o README e a ficha do
+# dataset são gerados a partir dele. Tipos: string, integer.
+name: dublagem-brasil
+title: Dublagem Brasil
+licenses:
+  - name: CC-BY-SA-3.0
+    path: https://creativecommons.org/licenses/by-sa/3.0/
+    title: Dados extraídos da Dublapédia (https://dublagem.fandom.com), sob CC BY-SA 3.0
+resources:
+  - name: creditos
+    path: creditos.parquet
+    description: Um crédito por linha. Um dublador fazendo um personagem em uma obra.
+    schema:
+      fields:
+        - name: dublador
+          type: string
+          required: true
+          description: Título da página do dublador na wiki de origem. Chave para `dubladores.nome`.
+        - name: obra
+          type: string
+          required: true
+          description: Obra dublada. É o título da página linkada, ou o texto da linha quando não há link.
+        - name: obra_pagina
+          type: string
+          description: Título da página da obra na wiki de origem. Vazio quando a obra aparece só em texto.
+        - name: ano_ini
+          type: integer
+          description: Primeiro ano da dublagem. Vazio quando a linha não traz ano.
+        - name: ano_fim
+          type: integer
+          description: Último ano da dublagem. Vazio quando a obra segue em exibição ("Presente") ou a linha não traz ano.
+        - name: personagem
+          type: string
+          description: Papel dublado, como escrito na wiki. Vazio quando a linha só informa a versão ("2ª Dublagem").
+        - name: personagem_pagina
+          type: string
+          description: Título da página do personagem. Vazio quando o personagem não tem link.
+        - name: ator_original
+          type: string
+          description: Ator que fez o papel no original, quando a wiki informa por cabeçalho, parênteses ou link.
+        - name: generico
+          type: integer
+          constraints:
+            enum: [0, 1]
+          description: 1 para crédito sem personagem definido ("Vozes adicionais", "Coro", rótulo de versão); 0 nos demais.
+        - name: nota
+          type: string
+          description: Observação da linha, como "ep. 79", o rótulo de versão ou o sufixo de "Vozes adicionais".
+        - name: estudio
+          type: string
+          description: Estúdio de dublagem, quando a linha o linka. Cobertura baixa.
+        - name: secao
+          type: string
+          description: Cabeçalho da seção da página onde o crédito aparece ("Filmes", "Séries"), como escrito na wiki.
+        - name: linha_original
+          type: string
+          required: true
+          description: Linha de trabalho da página, no wikitext original, de onde o crédito saiu. Serve para auditar a leitura.
+  - name: dubladores
+    path: dubladores.parquet
+    description: Um dublador por linha, uma para cada página da categoria de dubladores. Só dados profissionais (ADR 0002).
+    schema:
+      fields:
+        - name: nome
+          type: string
+          required: true
+          description: Título da página do dublador na wiki de origem. Chave de `creditos.dublador`.
+        - name: nome_completo
+          type: string
+          description: Nome completo, quando o infobox traz.
+        - name: polo
+          type: string
+          description: UF brasileira de atuação, a do primeiro lugar listado. Vazio quando o primeiro lugar não é brasileiro ou não há lugar.
+        - name: polo_exterior
+          type: string
+          description: Sigla de estado ou país de atuação no exterior (FL, CA, AR), a do primeiro lugar listado, como escrita na wiki. Nunca preenchida junto com `polo`.
+        - name: polos
+          type: string
+          description: Todos os lugares de atuação informados, separados por "; ", como escritos na wiki.
+        - name: situacao
+          type: string
+          required: true
+          constraints:
+            enum: [ativo, inativo, falecido, desconhecido]
+          description: Situação na data da extração, lida do campo `status` do infobox.
+        - name: pagina_url
+          type: string
+          required: true
+          description: Endereço da página do dublador na wiki de origem.
+        - name: revisao_id
+          type: integer
+          required: true
+          description: Revisão da página no momento da extração.

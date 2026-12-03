@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Dataset aberto dos créditos da dublagem brasileira, extraído da wiki de origem (dublagem.fandom.com)."
 license = "MIT"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pyarrow>=26.0.1",
+    "pyyaml>=6.0.4",
+]
 
 [dependency-groups]
 dev = ["pytest>=8"]

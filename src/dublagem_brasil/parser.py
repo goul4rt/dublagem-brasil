@@ -101,6 +101,8 @@ def parsear(titulo, texto):
         ano_fim = int(anos[-1]) if anos else None
         if anos and re.search(r"presente|atual", m.group("ano"), re.I):
             ano_fim = None
+        elif anos and ano_ini > ano_fim:  # "2021-2014" na origem: lido como 2014-2021
+            ano_ini, ano_fim = ano_fim, ano_ini
         obra_pagina = alvo(m.group("obra"))
         obra = obra_pagina or plano(m.group("obra"))
         estudio = alvo(" ".join(SMALL.findall(m.group("resto"))) or "") if SMALL.search(m.group("resto")) else None
