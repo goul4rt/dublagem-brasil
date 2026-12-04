@@ -14,7 +14,7 @@ globalThis.fetch = async (alvo, init) => {
   return new Response("origem", { status: 200, headers: { "x-origem": "vps" } });
 };
 const { default: w, slug } = await import("./worker.js");
-const ir = (caminho, opts = {}, env = { STATUS: "302" }) => w.fetch(new Request(`https://dublapedia.com${caminho}`, opts), env);
+const ir = (caminho, opts = {}, env = {}) => w.fetch(new Request(`https://dublapedia.com${caminho}`, opts), env);
 
 test("slug igual ao do gerador", () => {
   assert.equal(slug("Márcio Simões"), "marcio-simoes");
@@ -39,11 +39,11 @@ test("sem página própria cai na busca, e o resto vai para a inicial", async ()
   assert.equal((await ir("/qualquer/coisa?x=1")).headers.get("location"), "https://dubladex.ogoulart.dev/");
 });
 
-test("status 302 por padrão e 301 quando a variável pede", async () => {
-  assert.equal((await ir("/wiki/One_Piece")).status, 302);
+test("status 301 por padrão e 302 só quando a variável pede", async () => {
+  assert.equal((await ir("/wiki/One_Piece")).status, 301);
+  assert.equal((await ir("/wiki/One_Piece", {}, { STATUS: "302" })).status, 302);
   assert.equal((await ir("/wiki/One_Piece", {}, { STATUS: "301" })).status, 301);
-  assert.equal((await ir("/wiki/One_Piece", {}, {})).status, 302);
-  assert.equal((await ir("/wiki/One_Piece", {}, { STATUS: "500" })).status, 302);
+  assert.equal((await ir("/wiki/One_Piece", {}, { STATUS: "500" })).status, 301);
 });
 
 test("imagens, API e métodos que não são GET dão 410, sem tocar a origem", async () => {

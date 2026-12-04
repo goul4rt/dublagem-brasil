@@ -10,9 +10,9 @@
 //                  respondem 410 (o wiki, as imagens e a API não existem mais)
 // Todo o resto é redirecionado como descrito acima.
 //
-// STATUS é 302 enquanto se testa e vira 301 quando o redirecionamento estiver aprovado.
+// STATUS é 301 (permanente) desde 2026-12-04, aprovado pelo dono. Para voltar a 302, defina a variável STATUS="302".
 const DESTINO = "https://dubladex.ogoulart.dev";
-const STATUS = 302; // vira 301 quando o redirecionamento estiver aprovado (e redeploy)
+const STATUS = 301;
 const GONE = [/^\/images\//, /^\/api\.php$/, /^\/rest\.php/, /^\/hit$/, /^\/\.well-known\//];
 const ROBOTS = "User-agent: *\nAllow: /\n";
 const TIPOS = ["dublador", "ator", "obra"];
@@ -69,7 +69,7 @@ export default {
         status: 410, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
       });
     }
-    const status = Number(env?.STATUS ?? STATUS) === 301 ? 301 : 302;
+    const status = Number(env?.STATUS ?? STATUS) === 302 ? 302 : 301;
     return new Response(null, {
       status,
       headers: { Location: await destinoPara(url), "Cache-Control": "public, max-age=300", "X-Redirect-By": "dublapedia-redirect" },
