@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%%TITULO%%</title>
+<meta name="description" content="%%DESCRICAO%%">
+<meta name="color-scheme" content="light dark">
+%%HEAD%%
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css?v=%%V_CSS%%">
+<script src="/tema.js?v=%%V_TEMA%%"></script>
+<script type="module" src="/app.js?v=%%V_JS%%"></script>
+<script type="module" src="/busca.js?v=%%V_BUSCA%%"></script>
+</head>
+<body data-pagina="%%PAGINA%%" data-chave="%%CHAVE%%" data-edicao="%%EDICAO%%" data-indice="%%INDICE%%">
+<a class="pular" href="#conteudo" id="pular">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="topo-dentro">
+    <a class="marca" href="/" aria-label="Dublagem Brasil, início">
+      <svg class="marca-simbolo" viewBox="0 0 32 34" width="30" height="32" aria-hidden="true" focusable="false">
+        <defs>
+          <mask id="marca-furos">
+            <rect width="32" height="34" fill="#fff"/>
+            <g fill="#000">
+              <rect x="10.75" y="12.5" width="2.5" height="7" rx="1.25"/>
+              <rect x="14.75" y="9.5" width="2.5" height="13" rx="1.25"/>
+              <rect x="18.75" y="11.5" width="2.5" height="9" rx="1.25"/>
+            </g>
+          </mask>
+        </defs>
+        <path d="M5 4h11a12 12 0 0 1 0 24h-6l-5 4.5z" fill="currentColor" mask="url(#marca-furos)"/>
+      </svg>
+      <span class="marca-texto">Dublagem Brasil</span>
+    </a>
+
+    <form class="busca-topo" role="search" id="busca-topo" action="/busca/" method="get"%%BUSCA_TOPO%%>
+      <label class="sr" for="q-topo">Buscar dublador, ator original, obra ou personagem</label>
+      <input id="q-topo" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar" required minlength="2">
+    </form>
+
+    <nav class="links" aria-label="Fontes">
+      <a href="https://huggingface.co/datasets/snowlew/dublagem-brasil" rel="noopener">Dados</a>
+      <a href="https://github.com/goul4rt/dublagem-brasil" rel="noopener">Código</a>
+    </nav>
+
+    <button class="botao-tema" type="button" id="botao-tema" aria-label="Alternar tema claro e escuro">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main id="conteudo" tabindex="-1">
+  <div class="pagina">
+    <div id="aviso"></div>
+    <div id="app">
+%%CORPO%%
+    </div>
+  </div>
+</main>
+
+<footer class="rodape">
+  <div class="pagina rodape-dentro">
+    <p>Dados da <a href="https://dublagem.fandom.com/" rel="noopener">Dublapédia</a>, escrita por sua comunidade de editores, sob <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.pt_BR" rel="noopener license">CC BY-SA 3.0</a>. Edição <span class="mono">%%EDICAO%%</span>. Este site não é afiliado à Dublapédia nem ao Fandom.</p>
+    <p>Fotos de dubladores: arquivo do wiki da Dublapédia, enviadas pela comunidade; fotos de atores originais: Wikimedia Commons, com autor e licença junto de cada uma. Quem aparece pode <a href="https://github.com/goul4rt/dublagem-brasil/issues/new?template=pedido-de-pessoa.yml" rel="noopener">pedir a retirada da foto</a>. Código sob licença MIT. Sem cadastro e sem rastreador: as consultas rodam no seu navegador.</p>
+    <p class="rodape-autor">%%AUTOR%%</p>
+    <p class="rodape-links"><a href="https://huggingface.co/datasets/snowlew/dublagem-brasil" rel="noopener">Dados no Hugging Face</a> <a href="https://github.com/goul4rt/dublagem-brasil" rel="noopener">Código no GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>

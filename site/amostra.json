@@ -1,0 +1,230 @@
+{
+ "aviso": "Amostra fictícia: todos os nomes e números são inventados para demonstrar a interface.",
+ "exemplos": {
+  "ator": "Ator Fictício Um",
+  "dublador": "Dubladora Fictícia A",
+  "obra": "Série Fictícia"
+ },
+ "dubladores": [
+  {
+   "nome": "Dubladora Fictícia A",
+   "nome_completo": "Dubladora Fictícia A da Silva",
+   "polo": "SP",
+   "polo_exterior": null,
+   "polos": "São Paulo, SP",
+   "situacao": "ativo",
+   "pagina_url": null
+  },
+  {
+   "nome": "Dublador Fictício B",
+   "nome_completo": null,
+   "polo": "RJ",
+   "polo_exterior": null,
+   "polos": "Rio de Janeiro, RJ",
+   "situacao": "ativo",
+   "pagina_url": null
+  },
+  {
+   "nome": "Dublador Fictício C",
+   "nome_completo": null,
+   "polo": "RJ",
+   "polo_exterior": null,
+   "polos": "Rio de Janeiro, RJ",
+   "situacao": "falecido",
+   "pagina_url": null
+  },
+  {
+   "nome": "Dubladora Fictícia D",
+   "nome_completo": null,
+   "polo": null,
+   "polo_exterior": "FL",
+   "polos": "Miami, FL",
+   "situacao": "inativo",
+   "pagina_url": null
+  }
+ ],
+ "creditos": [
+  {
+   "dublador": "Dublador Fictício B",
+   "obra": "Filme Fictício Um",
+   "obra_pagina": null,
+   "ano_ini": 2019,
+   "ano_fim": 2019,
+   "personagem": "Capitão Exemplo",
+   "ator_original": "Ator Fictício Um",
+   "generico": 0,
+   "nota": null,
+   "estudio": "Estúdio Fictício",
+   "secao": "Filmes"
+  },
+  {
+   "dublador": "Dublador Fictício B",
+   "obra": "Filme Fictício Dois",
+   "obra_pagina": null,
+   "ano_ini": 2021,
+   "ano_fim": 2021,
+   "personagem": "Detetive Modelo",
+   "ator_original": "Ator Fictício Um",
+   "generico": 0,
+   "nota": null,
+   "estudio": null,
+   "secao": "Filmes"
+  },
+  {
+   "dublador": "Dublador Fictício B",
+   "obra": "Série Fictícia",
+   "obra_pagina": null,
+   "ano_ini": 2016,
+   "ano_fim": null,
+   "personagem": "Professor Teste",
+   "ator_original": "Ator Fictício Um",
+   "generico": 0,
+   "nota": "1ª temporada",
+   "estudio": null,
+   "secao": "Séries"
+  },
+  {
+   "dublador": "Dublador Fictício C",
+   "obra": "Filme Fictício Antigo",
+   "obra_pagina": null,
+   "ano_ini": 1998,
+   "ano_fim": 1998,
+   "personagem": "Capitão Exemplo",
+   "ator_original": "Ator Fictício Um",
+   "generico": 0,
+   "nota": "1ª dublagem",
+   "estudio": null,
+   "secao": "Filmes"
+  },
+  {
+   "dublador": "Dublador Fictício B",
+   "obra": "Filme Fictício Antigo",
+   "obra_pagina": null,
+   "ano_ini": 2012,
+   "ano_fim": 2012,
+   "personagem": "Capitão Exemplo",
+   "ator_original": "Ator Fictício Um",
+   "generico": 0,
+   "nota": "2ª dublagem",
+   "estudio": null,
+   "secao": "Filmes"
+  },
+  {
+   "dublador": "Dubladora Fictícia A",
+   "obra": "Série Fictícia",
+   "obra_pagina": null,
+   "ano_ini": 2016,
+   "ano_fim": null,
+   "personagem": "Doutora Amostra",
+   "ator_original": "Atriz Fictícia Dois",
+   "generico": 0,
+   "nota": null,
+   "estudio": "Estúdio Fictício",
+   "secao": "Séries"
+  },
+  {
+   "dublador": "Dubladora Fictícia A",
+   "obra": "Animação Fictícia",
+   "obra_pagina": null,
+   "ano_ini": 2020,
+   "ano_fim": 2022,
+   "personagem": "Raposa Exemplar",
+   "ator_original": "Atriz Fictícia Dois",
+   "generico": 0,
+   "nota": null,
+   "estudio": null,
+   "secao": "Animações"
+  },
+  {
+   "dublador": "Dubladora Fictícia A",
+   "obra": "Filme Fictício Um",
+   "obra_pagina": null,
+   "ano_ini": 2019,
+   "ano_fim": 2019,
+   "personagem": "Vozes adicionais",
+   "ator_original": null,
+   "generico": 1,
+   "nota": null,
+   "estudio": null,
+   "secao": "Filmes"
+  },
+  {
+   "dublador": "Dubladora Fictícia D",
+   "obra": "Animação Fictícia",
+   "obra_pagina": null,
+   "ano_ini": 2020,
+   "ano_fim": 2022,
+   "personagem": "Raposa Exemplar",
+   "ator_original": "Atriz Fictícia Dois",
+   "generico": 0,
+   "nota": "ep. 3",
+   "estudio": null,
+   "secao": "Animações"
+  },
+  {
+   "dublador": "Dubladora Fictícia D",
+   "obra": "Série Fictícia",
+   "obra_pagina": null,
+   "ano_ini": 2018,
+   "ano_fim": 2018,
+   "personagem": "Vizinha Teste",
+   "ator_original": "Atriz Fictícia Três",
+   "generico": 0,
+   "nota": null,
+   "estudio": null,
+   "secao": "Séries"
+  },
+  {
+   "dublador": "Dublador Fictício C",
+   "obra": "Série Fictícia",
+   "obra_pagina": null,
+   "ano_ini": 2016,
+   "ano_fim": 2017,
+   "personagem": "Professor Teste",
+   "ator_original": "Ator Fictício Um",
+   "generico": 0,
+   "nota": "piloto",
+   "estudio": null,
+   "secao": "Séries"
+  },
+  {
+   "dublador": "Dubladora Fictícia A",
+   "obra": "Jogo Fictício",
+   "obra_pagina": null,
+   "ano_ini": 2023,
+   "ano_fim": 2023,
+   "personagem": "Narradora",
+   "ator_original": "Atriz Fictícia Três",
+   "generico": 0,
+   "nota": null,
+   "estudio": null,
+   "secao": "Games"
+  },
+  {
+   "dublador": "Dublador Fictício B",
+   "obra": "Jogo Fictício",
+   "obra_pagina": null,
+   "ano_ini": 2023,
+   "ano_fim": 2023,
+   "personagem": "Guarda Modelo",
+   "ator_original": null,
+   "generico": 0,
+   "nota": null,
+   "estudio": null,
+   "secao": "Games"
+  },
+  {
+   "dublador": "Dublador Fictício C",
+   "obra": "Novela Fictícia",
+   "obra_pagina": null,
+   "ano_ini": 1995,
+   "ano_fim": 1996,
+   "personagem": "Coro",
+   "ator_original": null,
+   "generico": 1,
+   "nota": null,
+   "estudio": null,
+   "secao": "Outros"
+  }
+ ]
+}

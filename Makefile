@@ -1,7 +1,7 @@
 EDICAO ?= 2026-12
 PY = uv run python -m
 
-.PHONY: ajuda baixar construir validar relatorio changelog semanal testar verificar publicar preservar
+.PHONY: ajuda baixar construir validar relatorio changelog semanal testar verificar publicar preservar site previa
 
 ajuda: ## Lista os alvos
 	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -34,3 +34,9 @@ publicar: ## Ensaio da publicação no GitHub e no Hugging Face (PUBLICA=1 envia
 
 preservar: ## Ensaio da cópia de preservação no Internet Archive (ENVIA=1 envia; precisa de IA_ACCESS_KEY e IA_SECRET_KEY no .env)
 	uv run --group publicar python -m dublagem_brasil.preservar $(EDICAO) $(if $(ENVIA),--envia,)
+
+site: ## Gera o site estático em dist/site a partir de dist/$(EDICAO)/ (URL=https://... troca o endereço público)
+	$(PY) dublagem_brasil.paginas $(EDICAO) $(if $(URL),--url $(URL),)
+
+previa: ## Serve dist/site em http://localhost:8000 como a Cloudflare (cabeçalhos e página única)
+	$(PY) dublagem_brasil.paginas --servir dist/site
