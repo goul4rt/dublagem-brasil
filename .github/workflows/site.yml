@@ -1,0 +1,87 @@
+name: Site no Cloudflare
+
+# Gera uma página por dublador, ator original e obra a partir da edição publicada no Hugging Face
+# e publica como Worker só de assets (cloudflare.config.ts), com o CLI `cf`. Roda a cada release
+# (a tag é a edição), a cada mudança no site e à mão (Actions → Site no Cloudflare → Run workflow).
+#
+# As fotos ficam no repositório privado goul4rt/dublagem-brasil-fotos, lido por uma chave de deploy só de
+# leitura (segredo FOTOS_DEPLOY_KEY) e copiado para data/ antes de gerar o site.
+#
+# Precisa de três segredos no repositório: FOTOS_DEPLOY_KEY, CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID. O token
+# precisa editar Workers e, por causa de `domains` no cloudflare.config.ts, ler a zona e editar o
+# DNS de ogoulart.dev. A variável SITE_URL, opcional, troca o endereço público usado no sitemap e
+# nos links canônicos (padrão: https://dubladex.ogoulart.dev).
+on:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths: ["site/**", "src/dublagem_brasil/paginas.py", "src/dublagem_brasil/visual.py", "src/dublagem_brasil/cartoes.py", "src/dublagem_brasil/fotos.py", "src/dublagem_brasil/fotos_wiki.py", ".github/workflows/site.yml"]
+  workflow_dispatch:
+    inputs:
+      edicao:
+        description: "Edição, como 2026-12 (padrão: a do Makefile)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22  # o cf exige 22.18 ou mais
+
+      - name: Escolher a edição
+        id: edicao
+        env:
+          ENTRADA: ${{ inputs.edicao }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          edicao="${ENTRADA:-${TAG:-$(sed -n 's/^EDICAO ?= //p' Makefile)}}"
+          [[ "$edicao" =~ ^[0-9]{4}-[0-9]{2}$ ]] || { echo "edição inválida: $edicao"; exit 1; }
+          echo "valor=$edicao" >> "$GITHUB_OUTPUT"
+
+      - name: Baixar a edição do Hugging Face
+        env:
+          EDICAO: ${{ steps.edicao.outputs.valor }}
+        run: |
+          mkdir -p "dist/$EDICAO"
+          for f in creditos.parquet dubladores.parquet; do
+            curl -fsSL --retry 3 -o "dist/$EDICAO/$f" \
+              "https://huggingface.co/datasets/snowlew/dublagem-brasil/resolve/$EDICAO/$f"
+          done
+
+      - name: Baixar as fotos (repositório privado)
+        uses: actions/checkout@v4
+        with:
+          repository: goul4rt/dublagem-brasil-fotos
+          ssh-key: ${{ secrets.FOTOS_DEPLOY_KEY }}
+          path: data
+
+      - name: Testes do gerador
+        run: uv run pytest -q tests/test_paginas.py tests/test_visual.py tests/test_fotos.py
+
+      - name: Gerar o site
+        env:
+          EDICAO: ${{ steps.edicao.outputs.valor }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://dubladex.ogoulart.dev' }}
+        run: uv run --group site python -m dublagem_brasil.paginas "$EDICAO" --url "$SITE_URL"
+
+      - name: Validar sem enviar
+        run: npx --yes cf deploy dist/site --dry-run
+
+      - name: Publicar na Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes cf deploy dist/site

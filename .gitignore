@@ -15,3 +15,6 @@ docs/plano/
 docs/qualidade/comparacao-espelho.md
 src/dublagem_brasil/comparar.py
 tests/test_comparar.py
+.cloudflare/
+# fotos: ficam no repositório privado dublagem-brasil-fotos
+data/
