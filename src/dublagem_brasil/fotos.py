@@ -29,7 +29,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-import certifi
 
 from .baixar import RAIZ
 
@@ -40,7 +39,11 @@ SPARQL = "https://query.wikidata.org/sparql"
 COMMONS = "https://commons.wikimedia.org/w/api.php"
 # Nada que identifique quem roda: o cliente se apresenta de forma genérica.
 UA = {"User-Agent": "open-dataset-photo-fetcher/1.0", "Accept": "application/json"}
-CTX = ssl.create_default_context(cafile=certifi.where())
+try:  # certifi só existe em algumas máquinas (o Python do macOS não acha as autoridades sozinho)
+    import certifi
+    CTX = ssl.create_default_context(cafile=certifi.where())
+except ImportError:
+    CTX = ssl.create_default_context()
 Q_ATUACAO = {"Q33999", "Q10800557", "Q10798782", "Q2405480", "Q2259451"}  # ator, de cinema, de TV, dublador, de teatro
 Q_DUBLADOR = "Q2405480"
 Q_BRASIL = "Q155"
