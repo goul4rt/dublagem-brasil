@@ -208,3 +208,5 @@ Conteúdo extraído da Dublapédia (https://dublagem.fandom.com), escrita por su
 ## Contato
 
 Erros, sugestões e pedidos de correção: issues do repositório, https://github.com/goul4rt/dublagem-brasil/issues.
+
+Criado e mantido por goul4rt: https://ogoulart.dev e https://github.com/goul4rt. Para explorar os dados no navegador, sem instalar nada: https://dubladex.ogoulart.dev.

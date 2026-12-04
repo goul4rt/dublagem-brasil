@@ -6,7 +6,8 @@ version: "2026-12"
 date-released: "2026-12-03"
 license: CC-BY-SA-3.0
 authors:
-  - name: "goul4rt"
+  - alias: "goul4rt"
+    website: "https://ogoulart.dev"
 abstract: "Dataset aberto dos créditos da dublagem brasileira (dublador, personagem, obra e ano), extraído da Dublapédia, a wiki da comunidade sobre dublagem brasileira. Duas tabelas, em Parquet e SQLite, em edições datadas e imutáveis."
 repository-code: "https://github.com/goul4rt/dublagem-brasil"
 url: "https://huggingface.co/datasets/snowlew/dublagem-brasil"

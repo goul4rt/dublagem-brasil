@@ -251,4 +251,6 @@ O dataset é gratuito e aberto. Se ele te ajudou e você quer ajudar a mantê-lo
 - **Dados**: CC BY-SA 3.0, a mesma licença do texto da wiki de origem.
 - **Código**: MIT (`LICENSE`).
 
+Criado e mantido por [goul4rt](https://ogoulart.dev) ([site](https://ogoulart.dev), [GitHub](https://github.com/goul4rt)).
+
 Conteúdo extraído da Dublapédia (https://dublagem.fandom.com), escrita por sua comunidade de editores, sob CC BY-SA 3.0. Este dataset não é afiliado à Dublapédia nem ao Fandom. Detalhes em `ATTRIBUTION.md`.
