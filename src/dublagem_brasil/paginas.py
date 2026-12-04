@@ -44,8 +44,8 @@ MIN_OBRA = 10
 ANO_MIN = 1900
 EXEMPLOS = (("ator", "Samuel L. Jackson"), ("dublador", "Márcio Simões"), ("obra", "One Piece"))
 ASSETS = ("estilo.css", "app.js", "busca.js", "tema.js", "favicon.svg", "amostra.json")
-# Autoria, mostrada no rodapé e no JSON-LD do início. O LinkedIn só aparece quando preenchido.
-AUTOR = {"nome": "goul4rt", "site": "https://ogoulart.dev", "github": "https://github.com/goul4rt", "linkedin": None}
+# Autoria, mostrada no rodapé e no JSON-LD do início. O LinkedIn só aparece quando preenchido (os testes tiram o endereço para checar os dois casos).
+AUTOR = {"nome": "goul4rt", "site": "https://ogoulart.dev", "github": "https://github.com/goul4rt", "linkedin": "https://br.linkedin.com/in/aroldo-barros"}
 FOTOS_DIR = RAIZ / "data"
 RETIRADA = "https://github.com/goul4rt/dublagem-brasil/issues/new?template=pedido-de-pessoa.yml"
 OG_TOP = 150  # cartões de compartilhamento próprios para as páginas mais acessadas de cada tipo

@@ -180,6 +180,7 @@ def test_sem_cartoes_volta_ao_card_simples(edicao, tmp_path):
 
 
 def test_rodape_e_json_ld_citam_o_autor(edicao, tmp_path, monkeypatch):
+    monkeypatch.setitem(paginas.AUTOR, "linkedin", None)
     saida, _ = rodar(edicao, tmp_path)
     ana = (saida / "dublador" / "ana-ficticia" / "index.html").read_text()
     assert 'class="rodape-autor"' in ana and 'href="https://ogoulart.dev" rel="author noopener"' in ana
