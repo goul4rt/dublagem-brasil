@@ -113,7 +113,7 @@ def test_seo_sitemap_robots_e_cabecalhos(edicao, tmp_path):
     busca = (saida / "busca" / "index.html").read_text()
     assert 'content="noindex"' in busca and "canonical" not in busca
     sitemap = (saida / "sitemap.xml").read_text()
-    assert sitemap.count("<url>") == r["urls"] == 1 + 3 + 1 + 6
+    assert sitemap.count("<url>") == r["urls"] == 1 + 3 + 1 + 6 + 1  # início, dubladores, ator, obras, catálogo
     assert "/busca/" not in sitemap
     assert "Sitemap: https://exemplo.pages.dev/sitemap.xml" in (saida / "robots.txt").read_text()
     headers = (saida / "_headers").read_text()
@@ -183,7 +183,8 @@ def test_rodape_e_json_ld_citam_o_autor(edicao, tmp_path, monkeypatch):
     monkeypatch.setitem(paginas.AUTOR, "linkedin", None)
     saida, _ = rodar(edicao, tmp_path)
     ana = (saida / "dublador" / "ana-ficticia" / "index.html").read_text()
-    assert 'class="rodape-autor"' in ana and 'href="https://ogoulart.dev" rel="author noopener"' in ana
+    assert 'class="rodape-icones"' in ana
+    assert 'href="https://ogoulart.dev" rel="author noopener"' in ana
     assert 'href="https://github.com/goul4rt" rel="me noopener"' in ana
     assert "LinkedIn" not in ana  # sem endereço configurado, nada de link quebrado
     home = (saida / "index.html").read_text()
@@ -191,7 +192,7 @@ def test_rodape_e_json_ld_citam_o_autor(edicao, tmp_path, monkeypatch):
     monkeypatch.setitem(paginas.AUTOR, "linkedin", "https://www.linkedin.com/in/exemplo")
     saida2, _ = rodar(edicao, tmp_path / "b")
     home2 = (saida2 / "index.html").read_text()
-    assert 'href="https://www.linkedin.com/in/exemplo" rel="me noopener">LinkedIn</a>' in home2
+    assert 'href="https://www.linkedin.com/in/exemplo" rel="me noopener" aria-label="LinkedIn de goul4rt"' in home2
     assert '"https://www.linkedin.com/in/exemplo"' in home2  # também no sameAs
 
 
@@ -255,3 +256,133 @@ def test_foto_do_wiki_tem_prioridade_e_nao_afirma_licenca(edicao, tmp_path, foto
                                   "licenca": "", "licenca_url": "", "pagina": "https://exemplo.com/x"}}))
     saida2, _ = rodar(edicao, tmp_path / "b", fotos_dir=fotos_dir)
     assert "exemplo.com/x" not in (saida2 / "dublador" / "ana-ficticia" / "index.html").read_text()
+
+
+@pytest.fixture
+def imagens_dir(tmp_path):
+    import json
+    from PIL import Image
+    pasta = tmp_path / "img"
+    (pasta / "imagens").mkdir(parents=True)
+    for nome in ("obra-filme-1.jpg", "personagem-heroi-pagina.jpg"):
+        Image.new("RGB", (64, 90), "blue").save(pasta / "imagens" / nome, "JPEG")
+    (pasta / "imagens.json").write_text(json.dumps({
+        "obra:filme-1": {"nome": "Filme 1", "arquivo": "obra-filme-1.jpg", "pagina": "https://dublapedia.com/wiki/Arquivo:F.jpg"},
+        "obra:filme-2": {"nome": "Filme 2", "arquivo": "obra-filme-2.jpg", "pagina": "x"},  # arquivo ausente: ignorado
+        "personagem:heroi-pagina": {"nome": "Herói", "arquivo": "personagem-heroi-pagina.jpg", "pagina": "x"},
+        "_personagens": {"filme-1\theroi": "heroi-pagina", "filme-2\theroi": "heroi-pagina"},
+        "_sem_imagem": ["obra:filme-3"],
+    }))
+    return pasta
+
+
+def test_imagens_de_obra_e_personagem_vem_do_dominio_de_imagens(edicao, tmp_path, imagens_dir):
+    saida, _ = rodar(edicao, tmp_path, fotos_dir=imagens_dir)
+    obra = (saida / "obra" / "filme-1" / "index.html").read_text()
+    assert 'class="poster" src="https://img.ogoulart.dev/obra-filme-1.jpg"' in obra
+    assert 'class="av av-p foto mini" src="https://img.ogoulart.dev/personagem-heroi-pagina.jpg"' in obra
+    assert "enviadas pela comunidade" in obra and "template=pedido-de-imagem.yml" in obra
+    # Sem arquivo da imagem, a obra fica com o monograma e sem crédito de imagem.
+    filme2 = (saida / "obra" / "filme-2" / "index.html").read_text()
+    assert 'class="poster"' not in filme2 and "obra-filme-2.jpg" not in filme2
+    # O dublador também mostra a miniatura do personagem, e a CSP libera só o domínio de imagens.
+    ana = (saida / "dublador" / "ana-ficticia" / "index.html").read_text()
+    assert "personagem-heroi-pagina.jpg" in ana and "Imagens de obras e personagens" in ana
+    assert "img-src 'self' data: https://img.ogoulart.dev;" in (saida / "_headers").read_text()
+
+
+def test_sem_manifesto_de_imagens_nada_muda(edicao, tmp_path):
+    saida, _ = rodar(edicao, tmp_path, fotos_dir=tmp_path / "vazio")
+    obra = (saida / "obra" / "filme-1" / "index.html").read_text()
+    assert "img.ogoulart.dev/" not in obra and "Imagens de obras e personagens" not in obra
+
+
+def test_inicio_mostra_capas_e_fotos_nas_listas(edicao, tmp_path, imagens_dir, fotos_dir):
+    import shutil
+    shutil.copytree(fotos_dir / "fotos", imagens_dir / "fotos")
+    shutil.copy(fotos_dir / "fotos.json", imagens_dir / "fotos.json")
+    saida, _ = rodar(edicao, tmp_path, fotos_dir=imagens_dir)
+    home = (saida / "index.html").read_text()
+    assert "Obras com mais créditos" in home and 'class="capas"' in home
+    assert 'class="poster poster-capa" src="https://img.ogoulart.dev/obra-filme-1.jpg"' in home and 'loading="lazy"' in home
+    assert "data:image/jpeg;base64," in home.split("Atores originais com mais créditos")[1]  # foto no lugar do monograma
+    sem = (rodar(edicao, tmp_path / "b", fotos_dir=tmp_path / "vazio")[0] / "index.html").read_text()
+    assert "Obras com mais créditos" not in sem
+
+
+def test_rodape_tem_colunas_e_icones_sem_recurso_externo(edicao, tmp_path):
+    saida, _ = rodar(edicao, tmp_path)
+    home = (saida / "index.html").read_text()
+    rodape = home.split('<footer class="rodape">')[1].split("</footer>")[0]
+    assert "rodape-grade" in rodape and "Dados e código" in rodape and "Sobre os dados" in rodape
+    assert rodape.count("<svg") >= 8 and rodape.count("<img") == 1 and 'src="/tmdb.svg"' in rodape and "http://" not in rodape
+    assert "Feito por" in rodape and 'rel="author noopener"' in rodape
+
+
+def test_capas_da_inicio_tem_ver_mais_sem_javascript(edicao, tmp_path):
+    from dublagem_brasil.paginas import Dados, Html, _obras_em_destaque
+    d = Dados.ler(edicao, 2027)
+    imgs = {f"obra:{s}": {"arquivo": f"obra-{s}.jpg"} for s in d.por_obra}
+    h = Html(d, {"obra": set(d.por_obra)}, imagens=imgs)
+    html = _obras_em_destaque(d, h, quantas=2, extras=3)
+    assert html.count('class="capas"') == 2 and '<details class="capas-mais">' in html and "Ver mais obras" in html
+    assert html.count('class="capa"') == 5 and "<script" not in html
+    # Sem obras além das à vista, não há botão.
+    assert "capas-mais" not in _obras_em_destaque(d, h, quantas=50, extras=0)
+    assert _obras_em_destaque(d, Html(d, {"obra": set()}, imagens=imgs)) == ""
+
+
+ENRIQ = {"filme-1": {"fonte": "tmdb", "imdb": "tt0111161", "tipo": "filme", "ano": 1999, "titulo_original": "Movie <One>",
+                     "generos": ["Ação", "Drama"], "paises": ["US", "JP"], "atualizado": "2026-12-04",
+                     "tmdb": {"id": 550, "tipo": "movie", "sinopse": "Uma <b>sinopse</b> de teste.", "nota": 8.4, "votos": 12345}},
+         "filme-2": {"fonte": "wikidata", "imdb": "nao-e-id", "tipo": "série", "ano": 2001, "titulo_original": None,
+                     "generos": ["Comédia"], "paises": ["Brasil"], "atualizado": "2026-12-04"}}
+
+
+@pytest.fixture
+def enriq_dir(tmp_path):
+    import json
+    pasta = tmp_path / "enriq"
+    pasta.mkdir()
+    (pasta / "enriquecimento.json").write_text(json.dumps({"obras": ENRIQ, "_sem": {}}))
+    return pasta
+
+
+def test_obra_mostra_sobre_com_links_e_escapa(edicao, tmp_path, enriq_dir):
+    saida, _ = rodar(edicao, tmp_path, fotos_dir=enriq_dir)
+    obra = (saida / "obra" / "filme-1" / "index.html").read_text()
+    assert "Sobre a obra" in obra and "Uma &lt;b&gt;sinopse&lt;/b&gt; de teste." in obra and "<b>sinopse</b>" not in obra
+    assert 'href="https://www.imdb.com/title/tt0111161/"' in obra and 'href="https://www.themoviedb.org/movie/550"' in obra
+    assert "8,4/10 (12.345 votos)" in obra and "Estados Unidos e Japão" in obra and "Movie &lt;One&gt;" in obra
+    assert '"genre": ["Ação", "Drama"]' in obra and "https://www.imdb.com/title/tt0111161/" in obra.split("application/ld+json")[1]
+    # ID de IMDb inválido não vira link; sem TMDB, a fonte é o Wikidata.
+    f2 = (saida / "obra" / "filme-2" / "index.html").read_text()
+    assert "imdb.com" not in f2 and "Wikidata (CC0)" in f2 and "Ver no TMDB" not in f2
+    # Sem dados extras, a página não tem o bloco.
+    f3 = (saida / "obra" / "filme-3" / "index.html").read_text()
+    assert "Sobre a obra" not in f3
+
+
+def test_catalogo_de_obras_tem_lista_filtros_graficos_e_paginas(edicao, tmp_path, enriq_dir, monkeypatch):
+    monkeypatch.setattr(paginas, "POR_PAGINA_OBRAS", 4)
+    saida, r = rodar(edicao, tmp_path, fotos_dir=enriq_dir)
+    c1 = (saida / "obras" / "index.html").read_text()
+    assert "Obras dubladas no Brasil" in c1 and 'id="filtros"' in c1 and 'id="f-genero"' in c1 and "Gêneros mais comuns" in c1
+    assert c1.count('class="capa"') == 4 and 'rel="next" href="/obras/pagina/2/"' in c1
+    assert '<script src="/obras.js?v=' in c1 and 'data-indice="/dados/2026-12/obras.json?v=' in c1
+    assert "Obras por seção" in c1 and "Obras por ano em que a dublagem começou" in c1
+    c2 = (saida / "obras" / "pagina" / "2" / "index.html").read_text()
+    assert "página 2" in c2 and 'id="filtros"' not in c2 and 'rel="prev" href="/obras/"' in c2
+    assert 'rel="canonical"' in c2 or 'rel="canonical" href="https://exemplo.pages.dev/obras/pagina/2/"' in c2
+    import json
+    indice = json.loads((saida / "dados" / "2026-12" / "obras.json").read_text())
+    assert len(indice["o"]) == 6 and indice["i"].startswith("https://img.") and "Ação" in indice["g"]
+    assert "/obras/pagina/2/" in (saida / "sitemap.xml").read_text()
+    assert "/obras.js" in (saida / "_headers").read_text() and (saida / "obras.js").exists()
+    assert 'href="/obras/">Obras</a>' in (saida / "index.html").read_text()
+
+
+def test_rodape_cita_tmdb(edicao, tmp_path):
+    saida, _ = rodar(edicao, tmp_path)
+    home = (saida / "index.html").read_text()
+    assert "Este produto usa a API do TMDB, mas não é endossado nem certificado por ele" in home

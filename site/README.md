@@ -66,3 +66,17 @@ Depois do primeiro deploy, cadastre o site no Google Search Console e envie o `s
 ## Nova edição
 
 Os tamanhos dos Parquet em `ARQUIVOS`, no topo de `app.js`, servem só de estimativa para a barra de progresso. Confira se os exemplos em `EXEMPLOS` (`paginas.py`) ainda existem; se algum sumir, a página inicial simplesmente não o mostra.
+
+## Catálogo de obras e dados extras
+
+`/obras/` lista as obras com página, com gráficos feitos no build e filtros no navegador (`obras.js`, sobre
+`/dados/<edição>/obras.json`). Sem JavaScript a lista e a paginação (`/obras/pagina/N/`) já vêm no HTML. As páginas
+de lista da wiki ("Lista de Filmes e Especiais de ...") não são obras e ficam fora do catálogo.
+
+A página de cada obra mostra sinopse, nota, gêneros, país e links para IMDb e TMDB quando há dados. Eles vêm de
+`python -m dublagem_brasil.enriquecer <edição>` (TMDB e Wikidata, guardados em `data/enriquecimento.json`):
+
+- Só vale resultado com o mesmo título (ou título original) e que não seja posterior à dublagem; na dúvida, a obra fica sem dados.
+- A chave do TMDB fica em `TMDB_API_KEY` (`.env` ou segredo do GitHub). Sem ela, só o Wikidata roda.
+- Entradas com mais de 90 dias são consultadas de novo (regra do TMDB para dados em cache). O workflow `site.yml` faz isso sozinho no dia 1 de cada mês.
+- O IMDb entra só como link; nenhum dado dele é copiado. O rodapé traz o aviso e o logo exigidos pelo TMDB.

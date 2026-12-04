@@ -1,0 +1,21 @@
+name: Pedido de retirada de imagem
+description: Uma imagem de obra, personagem ou pessoa no Dublagem Brasil (dubladex) deve sair do ar.
+labels: ["imagem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        As imagens de obras e personagens vêm do wiki Dublapédia, enviadas pela comunidade, e não trazem licença registrada por arquivo. Se você é dono dos direitos ou aparece na imagem, peço que ela saia e a retirada é feita sem discussão. **Não cole documentos ou dados pessoais aqui**: esta issue é pública.
+  - type: input
+    id: pagina
+    attributes:
+      label: Endereço da página do dubladex com a imagem
+      placeholder: "https://dubladex.ogoulart.dev/obra/..."
+    validations:
+      required: true
+  - type: textarea
+    id: detalhe
+    attributes:
+      label: Qual imagem e por quê
+    validations:
+      required: true

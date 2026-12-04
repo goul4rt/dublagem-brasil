@@ -7,6 +7,11 @@ name: Site no Cloudflare
 # As fotos ficam no repositório privado goul4rt/dublagem-brasil-fotos, lido por uma chave de deploy só de
 # leitura (segredo FOTOS_DEPLOY_KEY) e copiado para data/ antes de gerar o site.
 #
+# Dados extras das obras (sinopse, nota, gêneros, IMDb): `enriquecer` consulta o TMDB e o Wikidata e guarda o resultado em
+# data/enriquecimento.json. Só o que falta ou passou de 90 dias é consultado de novo, e o arquivo fica no cache do Actions entre
+# as execuções. Roda também no dia 1 de cada mês, para renovar o que venceu. Sem o segredo TMDB_API_KEY (opcional), só o
+# Wikidata roda, e uma falha nesse passo nunca impede a publicação.
+#
 # Precisa de três segredos no repositório: FOTOS_DEPLOY_KEY, CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID. O token
 # precisa editar Workers e, por causa de `domains` no cloudflare.config.ts, ler a zona e editar o
 # DNS de ogoulart.dev. A variável SITE_URL, opcional, troca o endereço público usado no sitemap e
@@ -16,7 +21,9 @@ on:
     types: [published]
   push:
     branches: [main]
-    paths: ["site/**", "src/dublagem_brasil/paginas.py", "src/dublagem_brasil/visual.py", "src/dublagem_brasil/cartoes.py", "src/dublagem_brasil/fotos.py", "src/dublagem_brasil/fotos_wiki.py", ".github/workflows/site.yml"]
+    paths: ["site/**", "src/dublagem_brasil/paginas.py", "src/dublagem_brasil/visual.py", "src/dublagem_brasil/cartoes.py", "src/dublagem_brasil/fotos.py", "src/dublagem_brasil/fotos_wiki.py", "src/dublagem_brasil/imagens_wiki.py", "src/dublagem_brasil/enriquecer.py", ".github/workflows/site.yml"]
+  schedule:
+    - cron: "0 6 1 * *"
   workflow_dispatch:
     inputs:
       edicao:
@@ -68,8 +75,23 @@ jobs:
           ssh-key: ${{ secrets.FOTOS_DEPLOY_KEY }}
           path: data
 
+      - name: Restaurar os dados extras guardados no cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: data/enriquecimento.json
+          key: enriquecimento-${{ github.run_id }}
+          restore-keys: enriquecimento-
+
+      - name: Dados extras das obras (TMDB e Wikidata)
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          EDICAO: ${{ steps.edicao.outputs.valor }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: uv run --group site python -m dublagem_brasil.enriquecer "$EDICAO"
+
       - name: Testes do gerador
-        run: uv run pytest -q tests/test_paginas.py tests/test_visual.py tests/test_fotos.py
+        run: uv run pytest -q tests/test_paginas.py tests/test_visual.py tests/test_fotos.py tests/test_enriquecer.py
 
       - name: Gerar o site
         env:

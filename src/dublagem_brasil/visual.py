@@ -77,7 +77,7 @@ def _isolados(cont):
     return achados
 
 
-def grafico_anos(anos, ano_max, titulo="Créditos por ano", minimo=5):
+def grafico_anos(anos, ano_max, titulo="Créditos por ano", minimo=5, unidade=("crédito", "créditos")):
     """Gráfico de barras em SVG: um crédito por barra-ano. `anos` traz o ano de cada crédito (ou None).
 
     Créditos sem ano ou com ano fora de 1900..ano_max não entram nas barras e são contados na nota:
@@ -104,20 +104,20 @@ def grafico_anos(anos, ano_max, titulo="Créditos por ano", minimo=5):
         altura = round(c / pico * 100, 1)
         classe = ' class="fora"' if ano in isolados else ""
         barras.append(f'<rect x="{(ano - a0) * 10 + 1}" y="{100 - altura}" width="8" height="{altura}"{classe}>'
-                      f'<title>{ano}: {_plural(c, "crédito", "créditos")}</title></rect>')
+                      f'<title>{ano}: {_plural(c, *unidade)}</title></rect>')
     rotulo = (f"Gráfico de barras com os créditos por ano, de {a0} a {a1}. "
-              f"Pico em {pico_ano}, com {_plural(pico, 'crédito', 'créditos')}.")
+              f"Pico em {pico_ano}, com {_plural(pico, *unidade)}.")
     svg = (f'<svg class="grafico-svg" viewBox="0 0 {n * 10} 100" preserveAspectRatio="none" role="img" '
            f'aria-label="{E(rotulo)}" focusable="false">{"".join(barras)}</svg>')
     marcas = [a0, a1] if n <= 6 else [a0, (a0 + a1) // 2, a1]
     eixo = '<div class="grafico-eixo" aria-hidden="true">' + "".join(f"<span>{a}</span>" for a in marcas) + "</div>"
 
-    notas = [f"Pico em {pico_ano}: {_plural(pico, 'crédito', 'créditos')}."]
+    notas = [f"Pico em {pico_ano}: {_plural(pico, *unidade)}."]
     if fora or sem:
-        notas.append(f"{_plural(fora + sem, 'crédito', 'créditos')} sem ano ou com ano fora de {ANO_MIN} a {ano_max} "
+        notas.append(f"{_plural(fora + sem, *unidade)} sem ano ou com ano fora de {ANO_MIN} a {ano_max} "
                      "(erro da wiki) não aparecem.")
     if isolados:
-        itens = ", ".join(f"{a} ({_plural(cont[a], 'crédito', 'créditos')})" for a in sorted(isolados)[:4])
+        itens = ", ".join(f"{a} ({_plural(cont[a], *unidade)})" for a in sorted(isolados)[:4])
         notas.append(f"Em destaque, anos isolados que podem ser erro da wiki: {itens}.")
     # --n limita a largura: poucos anos não viram barras gigantes.
     return (f'<section class="cartao grafico"><h3>{E(titulo)}</h3><div class="grafico-corpo" style="--n:{n}">{svg}{eixo}</div>'

@@ -42,7 +42,8 @@
       <input id="q-topo" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar" required minlength="2">
     </form>
 
-    <nav class="links" aria-label="Fontes">
+    <nav class="links" aria-label="Principal">
+      <a href="/obras/">Obras</a>
       <a href="https://huggingface.co/datasets/snowlew/dublagem-brasil" rel="noopener">Dados</a>
       <a href="https://github.com/goul4rt/dublagem-brasil" rel="noopener">Código</a>
     </nav>
@@ -67,10 +68,35 @@
 
 <footer class="rodape">
   <div class="pagina rodape-dentro">
-    <p>Dados da <a href="https://dublagem.fandom.com/" rel="noopener">Dublapédia</a>, escrita por sua comunidade de editores, sob <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.pt_BR" rel="noopener license">CC BY-SA 3.0</a>. Edição <span class="mono">%%EDICAO%%</span>. Este site não é afiliado à Dublapédia nem ao Fandom.</p>
-    <p>Fotos de dubladores: arquivo do wiki da Dublapédia, enviadas pela comunidade; fotos de atores originais: Wikimedia Commons, com autor e licença junto de cada uma. Quem aparece pode <a href="https://github.com/goul4rt/dublagem-brasil/issues/new?template=pedido-de-pessoa.yml" rel="noopener">pedir a retirada da foto</a>. Código sob licença MIT. Sem cadastro e sem rastreador: as consultas rodam no seu navegador.</p>
-    <p class="rodape-autor">%%AUTOR%%</p>
-    <p class="rodape-links"><a href="https://huggingface.co/datasets/snowlew/dublagem-brasil" rel="noopener">Dados no Hugging Face</a> <a href="https://github.com/goul4rt/dublagem-brasil" rel="noopener">Código no GitHub</a></p>
+    <div class="rodape-grade">
+      <div class="rodape-marca">
+        <p class="rodape-nome">Dublagem Brasil</p>
+        <p class="rodape-desc">Os créditos da dublagem brasileira em dados abertos: quem dublou quem, em qual obra e em que ano.</p>
+        <ul class="rodape-icones" aria-label="Autor">%%AUTOR_ICONES%%</ul>
+      </div>
+      <nav class="rodape-col" aria-label="Dados e código">
+        <h2 class="rodape-titulo">Dados e código</h2>
+        <ul>
+          <li><a href="https://huggingface.co/datasets/snowlew/dublagem-brasil" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></svg><span>Dados no Hugging Face</span></a></li>
+          <li><a href="https://github.com/goul4rt/dublagem-brasil" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg><span>Código no GitHub</span></a></li>
+          <li><a href="https://creativecommons.org/licenses/by-sa/3.0/deed.pt_BR" rel="noopener license"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a3 3 0 1 0 0 5"/></svg><span>Licença CC BY-SA 3.0</span></a></li>
+        </ul>
+      </nav>
+      <nav class="rodape-col" aria-label="Sobre os dados">
+        <h2 class="rodape-titulo">Sobre os dados</h2>
+        <ul>
+          <li><a href="https://dublagem.fandom.com/" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg><span>Origem: Dublapédia</span></a></li>
+          <li><a href="https://github.com/goul4rt/dublagem-brasil/issues/new?template=dado-errado.yml" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span>Avisar de um dado errado</span></a></li>
+          <li><a href="https://github.com/goul4rt/dublagem-brasil/issues/new?template=pedido-de-pessoa.yml" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2.5 4.5L18 13H5"/></svg><span>Pedir a retirada de uma foto</span></a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="rodape-fim">
+      <p>Edição <span class="mono">%%EDICAO%%</span>. Dados da <a href="https://dublagem.fandom.com/" rel="noopener">Dublapédia</a>, escrita por sua comunidade de editores, sob <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.pt_BR" rel="noopener license">CC BY-SA 3.0</a>; código sob licença MIT. Este site não é afiliado à Dublapédia nem ao Fandom. Sem cadastro e sem rastreador: as consultas rodam no seu navegador.</p>
+      <p class="rodape-tmdb"><a href="https://www.themoviedb.org/" rel="noopener"><img src="/tmdb.svg" alt="TMDB" width="96" height="12"></a>Sinopses, notas e gêneros das obras vêm do <a href="https://www.themoviedb.org/" rel="noopener">TMDB</a> e do <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a>. Este produto usa a API do TMDB, mas não é endossado nem certificado por ele. O IMDb aparece só como link.</p>
+      <p>Fotos de dubladores e imagens de obras e personagens: wiki da Dublapédia, enviadas pela comunidade. Fotos de atores originais: Wikimedia Commons, com autor e licença junto de cada uma. Quem aparece pode pedir a retirada.</p>
+      <p class="rodape-feito">%%AUTOR%%</p>
+    </div>
   </div>
 </footer>
 </body>

@@ -90,7 +90,7 @@ def test_arquivos_de_saude_e_citacao_existem():
     for caminho in ("CITATION.cff", "SECURITY.md", "CODE_OF_CONDUCT.md", "CHANGELOG.md", "CONTRIBUTING.md",
                     ".github/pull_request_template.md", ".github/workflows/ci.yml", ".github/workflows/semanal.yml", ".github/workflows/preservar.yml",
                     ".github/ISSUE_TEMPLATE/dado-errado.yml", ".github/ISSUE_TEMPLATE/erro-do-parser.yml",
-                    ".github/ISSUE_TEMPLATE/pedido-de-pessoa.yml", ".github/FUNDING.yml"):
+                    ".github/ISSUE_TEMPLATE/pedido-de-pessoa.yml", ".github/ISSUE_TEMPLATE/pedido-de-imagem.yml", ".github/FUNDING.yml"):
         assert (RAIZ / caminho).exists(), caminho
 
 

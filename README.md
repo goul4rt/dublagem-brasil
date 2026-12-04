@@ -4,6 +4,7 @@
 
 [![Dados: CC BY-SA 3.0](https://img.shields.io/badge/dados-CC%20BY--SA%203.0-lightgrey.svg)](./ATTRIBUTION.md)
 [![Código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-yellow.svg)](./LICENSE)
+[![Explorar online](https://img.shields.io/badge/explorar-dubladex.ogoulart.dev-1b7246.svg)](https://dubladex.ogoulart.dev)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-dataset-orange.svg)](https://huggingface.co/datasets/snowlew/dublagem-brasil)
 [![CI](https://github.com/goul4rt/dublagem-brasil/actions/workflows/ci.yml/badge.svg)](https://github.com/goul4rt/dublagem-brasil/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/goul4rt/dublagem-brasil)](https://github.com/goul4rt/dublagem-brasil/releases)
@@ -11,6 +12,8 @@
 [![Apoie no Ko-fi](https://img.shields.io/badge/apoie-Ko--fi-ff5e5b.svg)](https://ko-fi.com/ogoul4rt)
 
 > **Dataset aberto dos créditos da dublagem brasileira**: quem dublou quem, em qual obra e em que ano. Extraído da [Dublapédia](https://dublagem.fandom.com) (a wiki da dublagem brasileira, no Fandom), em duas tabelas (`creditos` e `dubladores`) nos formatos Parquet e SQLite.
+
+> **Explore sem instalar nada:** o [dubladex](https://dubladex.ogoulart.dev) deixa buscar dubladores, atores originais, obras e personagens direto no navegador, com foto, pôster e o elenco de cada obra.
 
 > **EN:** Open dataset of Brazilian dubbing credits (voice actor → character → work → year), extracted from the Dublapédia community wiki. Two tables, Parquet and SQLite, dated immutable editions, data under CC BY-SA 3.0, code under MIT. Dataset card on [Hugging Face](https://huggingface.co/datasets/snowlew/dublagem-brasil).
 

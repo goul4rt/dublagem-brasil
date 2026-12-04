@@ -38,6 +38,8 @@ configs:
 
 Dataset aberto dos créditos da dublagem brasileira, extraído da Dublapédia (CC BY-SA 3.0): quem dublou quem, em qual obra e em que ano.
 
+**Explore no navegador, sem instalar nada: [dubladex.ogoulart.dev](https://dubladex.ogoulart.dev)** (busca de dubladores, atores originais, obras e personagens, com foto, pôster e elenco).
+
 ## Resumo
 
 **Dublagem Brasil** is an open dataset of Brazilian dubbing credits: which voice actor dubbed which character, in which work and year. It is extracted from the Dublapédia (dublagem.fandom.com), the community wiki about Brazilian dubbing, and published as two tables (`creditos` and `dubladores`) in Parquet and SQLite. Each edition is dated and immutable; the data is licensed CC BY-SA 3.0, like the wiki it comes from.

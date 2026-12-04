@@ -1116,6 +1116,7 @@ function iniciar() {
   ligarCabecalho();
   const rota = lerRota();
   const { pagina, chave } = document.body.dataset;
+  if (pagina === 'obras') return; // o catálogo tem o próprio script (obras.js)
   if (pagina !== 'busca' && rota.tipo === pagina && rota.chave === chave) ativarEstatico();
   else iniciarExplorador();
 }

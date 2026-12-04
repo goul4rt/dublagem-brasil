@@ -4,6 +4,7 @@
 
 [![Data: CC BY-SA 3.0](https://img.shields.io/badge/data-CC%20BY--SA%203.0-lightgrey.svg)](./ATTRIBUTION.md)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-yellow.svg)](./LICENSE)
+[![Explorar online](https://img.shields.io/badge/explorar-dubladex.ogoulart.dev-1b7246.svg)](https://dubladex.ogoulart.dev)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-dataset-orange.svg)](https://huggingface.co/datasets/snowlew/dublagem-brasil)
 [![CI](https://github.com/goul4rt/dublagem-brasil/actions/workflows/ci.yml/badge.svg)](https://github.com/goul4rt/dublagem-brasil/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/goul4rt/dublagem-brasil)](https://github.com/goul4rt/dublagem-brasil/releases)
@@ -11,6 +12,8 @@
 [![Support on Ko-fi](https://img.shields.io/badge/support-Ko--fi-ff5e5b.svg)](https://ko-fi.com/ogoul4rt)
 
 > **Open dataset of Brazilian dubbing credits**: which voice actor dubbed which character, in which work and year. Extracted from the [Dublapédia](https://dublagem.fandom.com) (the community wiki about Brazilian dubbing, hosted on Fandom) into two tables, `creditos` (credits) and `dubladores` (voice actors), as Parquet and SQLite. Column names and values are in Portuguese, as on the source wiki; this page explains them in English.
+
+> **Explore it without installing anything:** [dubladex](https://dubladex.ogoulart.dev) lets you search voice actors, original actors, works and characters in the browser, with photos, posters and the cast of each work (the interface is in Portuguese).
 
 Each edition is dated and immutable: the wiki changes, the edition does not. What matters to people who *use* the data, not only those who build it, is in the limitations and license sections.
 
