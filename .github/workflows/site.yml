@@ -35,9 +35,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/setup-node@v7
         with:
           node-version: 22  # o cf exige 22.18 ou mais
 
@@ -62,7 +62,7 @@ jobs:
           done
 
       - name: Baixar as fotos (repositório privado)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: goul4rt/dublagem-brasil-fotos
           ssh-key: ${{ secrets.FOTOS_DEPLOY_KEY }}

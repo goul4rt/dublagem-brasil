@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Ler a wiki, construir e comparar
         id: semanal
@@ -34,7 +34,7 @@ jobs:
 
       - name: Guardar a edição candidata
         if: steps.semanal.outputs.relevante == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: edicao-candidata-${{ steps.semanal.outputs.edicao }}
           path: dist/${{ steps.semanal.outputs.edicao }}/

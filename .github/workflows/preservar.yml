@@ -24,8 +24,8 @@ jobs:
       EDICAO: ${{ github.event.inputs.edicao || github.event.release.tag_name }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Baixar os arquivos da release
         run: |
