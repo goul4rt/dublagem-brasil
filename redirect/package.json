@@ -1,0 +1,7 @@
+{
+  "name": "dublapedia-redirect",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test.mjs" },
+  "devDependencies": { "@cloudflare/vite-plugin": "rc", "vite": "^7" }
+}
